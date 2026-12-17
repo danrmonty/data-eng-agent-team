@@ -1,6 +1,6 @@
 # Vocabulary library
 
-This folder is the official vocabulary for the domain data-product agent organization. `data-agent-build.current.md` is the operating model that uses this vocabulary. `data-agent-organization.previous.md` is the prior statement. It is not the vocabulary.
+This folder is the official vocabulary for the domain data-product agent organization. `data-agent-build.current.md` is the operating model that uses this vocabulary.
 
 An agent does the procedure in `skills/resolve-label.md` before it plans, writes a record, or calls a tool.
 

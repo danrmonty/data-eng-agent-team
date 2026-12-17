@@ -1,8 +1,8 @@
-> **CURRENT.** This is the org doc for design and buildout. The previous statement is `data-agent-organization.previous.md`.
+> **CURRENT.** This is the org doc for design and buildout.
 
 # Domain data-product agent build
 
-This is the build document for the domain data-product agent organization. It assigns duties. Meaning lives in `library/`. If a scope note and a sentence here disagree, the scope note wins. The agent records the conflict. The agent does not invent a third sense. `data-agent-organization.previous.md` is the prior statement. This document replaces it for design and buildout.
+This is the build document for the domain data-product agent organization. It assigns duties. Meaning lives in `library/`. If a scope note and a sentence here disagree, the scope note wins. The agent records the conflict. The agent does not invent a third sense.
 
 Procedures live in `skills/`. A skill does not add a seat, a human gate, or a write. If a skill and a scope note disagree, the scope note wins. The agent records the conflict. The agent does not invent a third sense.
 
