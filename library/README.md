@@ -8,7 +8,7 @@ An agent does the procedure in `skills/resolve-label.md` before it plans, writes
 
 **In force.** A term that the build document uses as a duty, a gate, a write, or a banned synonym. The file is `library/in-force/<id>.md`. The scope note is the local meaning. Inside this organization, the scope note overrides the industry paragraph.
 
-**Recognized.** A term from `term-list-data-engineering.md` or `term-list-ai-agent-team.md` that an agent can need to understand. A recognized term does not by itself create a seat, a gate, or a write. The file is `library/recognized/<facet>.md`. Engine names, modeling alternatives, and ML terms live here on purpose.
+**Recognized.** A term from `terms/term-list-data-engineering.md` or `terms/term-list-ai-agent-team.md` that an agent can need to understand. A recognized term does not by itself create a seat, a gate, or a write. The file is `library/recognized/<facet>.md`. Engine names, modeling alternatives, and ML terms live here on purpose.
 
 ## Precedence
 

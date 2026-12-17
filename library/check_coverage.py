@@ -126,8 +126,8 @@ def recognized_entries() -> list[tuple[Path, str, str]]:
 def main() -> int:
     errors: list[str] = []
 
-    sources = bullets(ROOT / "term-list-data-engineering.md") + bullets(
-        ROOT / "term-list-ai-agent-team.md"
+    sources = bullets(ROOT / "terms" / "term-list-data-engineering.md") + bullets(
+        ROOT / "terms" / "term-list-ai-agent-team.md"
     )
     unique = list(dict.fromkeys(sources))
     owners = claimed()
