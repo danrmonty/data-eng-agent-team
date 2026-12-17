@@ -1,0 +1,31 @@
+# Blackboard record.
+# Writer: Reliability Engineer.
+# When a contract clause exists, bring this record in.
+# Replace each FILL.
+# Do not change sampling.payload.
+# dimension is one of: completeness, accuracy, consistency, uniqueness, validity, timeliness.
+# action is quarantine, fail_task, or page.
+# The action watch is rejected.
+# Do not paste a metric formula into this record.
+# clause_id example: contract://service_event@3#event_id_unique.
+
+record_type: environment_binding
+section: quality
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: reliability_engineer
+  playbook_ref: FILL
+  sampling:
+    max_rows: FILL
+    payload: ids_only
+    warehouse_class: quality
+  checks:
+    - clause_id: FILL
+      dimension: FILL
+      # A predicate. Example: duplicate_count == 0.
+      threshold: FILL
+      # Example: 7d.
+      baseline_window: FILL
+      action: FILL

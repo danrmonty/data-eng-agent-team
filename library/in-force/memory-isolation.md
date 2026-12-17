@@ -1,0 +1,28 @@
+---
+id: memory-isolation
+label: memory isolation
+status: in-force
+aliases: []
+retired_aliases: []
+source_terms:
+  - "Memory isolation vs shared memory"
+distinguishes: []
+---
+
+# memory isolation
+
+## Definition
+
+Memory isolation keeps one agent’s context, tools, and secrets out of another agent’s prompt. Shared memory is the opposite: a store several agents read. The design choice is which facts are shared and which are isolated.
+
+## Scope in this org
+
+The natural-language agent is isolated from credentials, unreleased transforms, draft contracts, and production write tools. A draft contract is visible only to a preview audience during a phased rollout, not through this agent. Credential scope for other workers stays unnamed. Do not invent that scope. The decision is made with security and least privilege. The blackboard is the shared store. Isolation is a filter on that store, not a second blackboard.
+
+## Not this term
+
+Incident memory is shared on purpose. Short-term memory is private to the in-flight task.
+
+## Source
+
+Agent security practice: isolate tools and secrets per agent. The draft-contract rule is local.

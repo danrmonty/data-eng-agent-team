@@ -1,0 +1,24 @@
+# Blackboard record.
+# Writer: Platform Engineer.
+# This record stores handles. It does not store passwords.
+# Replace each FILL.
+# Do not change credential_scope. That scope is still open.
+
+record_type: environment_binding
+section: connections
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: platform_engineer
+  # Pointer to this environment on the blackboard.
+  blackboard_ref: FILL
+  items:
+    - name: FILL
+      # Same dialect as the identity record.
+      dialect: FILL
+      # Account locator or host handle. Example: account://example.
+      host_ref: FILL
+      # A secret-store handle. Example: secret://warehouse/role.
+      secret_handle: secret://FILL
+      credential_scope: unassigned

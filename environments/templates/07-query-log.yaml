@@ -1,0 +1,21 @@
+# Blackboard record.
+# Writer: Platform Engineer.
+# The rows stay in access history. This record points at that source.
+# Replace each FILL.
+# Do not change preferred_source.
+# SQL text is a fallback. It is not this value.
+# A layout proposal can be scheduled only inside the change window.
+# Example: tue,thu 06:00-08:00 America/Chicago.
+
+record_type: environment_binding
+section: query_log
+environment_id: FILL
+revision: FILL
+body:
+  status: observed
+  writer: platform_engineer
+  preferred_source: access_history
+  # Time of the last successful read. Example: 2026-12-16T00:00:00Z.
+  watermark: FILL
+  change_window: FILL
+  cadence: weekly_maintenance

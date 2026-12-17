@@ -1,0 +1,16 @@
+# Blackboard record.
+# Writer: Reliability Engineer.
+# Agents read this pointer before they add a quality check.
+# The ref already points at incident memory on the blackboard.
+# Replace the watermark with the time of the last read.
+# Example: 2026-12-16T00:00:00Z.
+
+record_type: environment_binding
+section: incident_index
+environment_id: FILL
+revision: FILL
+body:
+  status: observed
+  writer: reliability_engineer
+  watermark: FILL
+  ref: blackboard://incident-memory

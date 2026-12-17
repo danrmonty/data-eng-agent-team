@@ -1,0 +1,29 @@
+# Blackboard record.
+# Writer: Platform Engineer.
+# This record is a projection. Definitions stay in the metric store.
+# Add one list item per object.
+# After the Release worker finishes the rollout, set released to true.
+# When released is true, the natural-language agent reads that gold-layer row.
+# definition_ref starts with metric-store://. Do not paste the formula.
+# contract_ref example: contract://service_event@3.
+# Put a stats watermark on each object. Example: 2026-12-16T00:00:00Z.
+
+record_type: environment_binding
+section: object_directory
+environment_id: FILL
+revision: FILL
+body:
+  status: observed
+  writer: platform_engineer
+  watermark: FILL
+  objects:
+    - name: FILL
+      layer: gold
+      released: false
+      definition_ref: FILL
+      contract_ref: FILL
+      columns:
+        - FILL
+        - FILL
+        - FILL
+      stats_watermark: FILL

@@ -1,0 +1,26 @@
+# Blackboard record.
+# Writer: data product owner.
+# Agents read this record before any other section.
+# Replace each FILL.
+# Do not change status, writer, or clock_source.
+
+record_type: environment_binding
+section: identity
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: data_product_owner
+  environment_id: FILL
+  # Catalog for non-prod authorization.
+  nonprod_catalog: FILL
+  # Catalog for gold promotion.
+  prod_catalog: FILL
+  # Use this same dialect in the connections record and the SQL standards record.
+  dialect: FILL
+  # IANA name. Example: America/Chicago.
+  timezone: FILL
+  # monday or sunday.
+  week_start: FILL
+  # Clock for the phrase "Results current as of".
+  clock_source: query_run_time

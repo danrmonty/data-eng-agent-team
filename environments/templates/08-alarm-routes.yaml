@@ -1,0 +1,52 @@
+# Blackboard record.
+# Writer: Reliability Engineer.
+# The symptoms and actions are already set. They match the build document.
+# Replace each destination_ref that is FILL.
+# A destination_ref is a Slack channel id or a PagerDuty service id.
+# Do not change symptom, destination, target, action, or keeps.
+# payload ids_only keeps row values out of Slack and PagerDuty.
+# A stale natural-language answer has destination none. Do not page it.
+
+record_type: environment_binding
+section: alarm_routes
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: reliability_engineer
+  payload: ids_only
+  routes:
+    - symptom: error_budget_exhausted
+      destination: pagerduty
+      destination_ref: FILL
+      target: data_product_owner
+      action: halt_new_gold_promotion
+      keeps: serving_refresh_and_healthy_grain
+    - symptom: burn_before_breach
+      destination: pagerduty
+      destination_ref: FILL
+      target: reliability_engineer
+      action: alert_only
+    - symptom: delay_catalog_opened
+      destination: owner_notice
+      destination_ref: FILL
+      target: data_product_owner
+      action: notify_once
+    - symptom: stale_nl_answer
+      destination: none
+      destination_ref: none
+      action: withhold_value
+    - symptom: ambiguous_kpi
+      destination: none
+      destination_ref: none
+      action: ask_asker
+    - symptom: physical_layout_dissent
+      destination: none
+      destination_ref: none
+      action: record_only
+    - symptom: nrt_lag_daily_healthy
+      destination: pagerduty
+      destination_ref: FILL
+      target: reliability_engineer
+      action: alert_only
+      keeps: healthy_grain

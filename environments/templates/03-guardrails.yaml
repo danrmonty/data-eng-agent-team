@@ -1,0 +1,19 @@
+# Blackboard record.
+# Writer: data product owner.
+# Query-plane agents stop at these limits.
+# Replace each FILL.
+# Do not change status or writer.
+
+record_type: environment_binding
+section: guardrails
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: data_product_owner
+  # Example: 10 credits.
+  cost_limit: FILL
+  # Maximum rows one query can return.
+  row_limit: FILL
+  # Maximum seconds for one statement.
+  statement_timeout_s: FILL

@@ -1,0 +1,22 @@
+# Blackboard record.
+# Writer: Analytics Engineer.
+# Agents emit SQL that obeys these rule ids.
+# Replace dialect with the identity dialect.
+# A sentence with no rule_id is rejected.
+# capitalisation.keywords lower keeps keywords in lowercase.
+# ST05 requires a CTE. A subquery in FROM is rejected.
+
+record_type: environment_binding
+section: sql_standards
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: analytics_engineer
+  linter: sqlfluff
+  dialect: FILL
+  rules:
+    - rule_id: capitalisation.keywords
+      setting: lower
+    - rule_id: ST05
+      setting: cte_over_subquery

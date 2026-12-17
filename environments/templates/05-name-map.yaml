@@ -1,0 +1,26 @@
+# Blackboard record.
+# Writer: Architect.
+# This map resolves a business name to a physical column.
+# When the first row says customer and customer_id, agents resolve that name.
+# Do not put a cluster key in this record.
+# The layout proposal stores cluster keys.
+# conformed true means a shared conformed dimension.
+# cardinality is low, medium, or high.
+# Add one list item per name. Remove a row that is not true here.
+
+record_type: environment_binding
+section: name_map
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: architect
+  entries:
+    - business_name: FILL
+      physical_column: FILL
+      conformed: true
+      cardinality: high
+    - business_name: FILL
+      physical_column: FILL
+      conformed: false
+      cardinality: low

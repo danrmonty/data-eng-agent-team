@@ -1,0 +1,52 @@
+# Blackboard record.
+# Writer: Platform Engineer.
+# Replace quota and each warehouse name.
+# Give the transform pool a different warehouse from the natural-language pool.
+# Give the quality pool a different warehouse from the transform pool.
+# When the owner made the quota a promise, set quota_is_promise to true.
+# A scale past the quota is a cliff. Do not apply it in this record.
+# Do not remove a measurement name.
+
+record_type: environment_binding
+section: scaling
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: platform_engineer
+  quota_is_promise: false
+  quota_credits_per_day: FILL
+  measurements:
+    - bytes_scanned
+    - concurrency
+    - consumer_lag
+    - credits_vs_quota
+    - partitions_scanned_ratio
+    - queue_depth
+    - spill_bytes
+    - warehouse_load
+  pools:
+    - workload_class: natural_language
+      warehouse: FILL
+      min: 1
+      max: 3
+    - workload_class: ad_hoc
+      warehouse: FILL
+      min: 1
+      max: 2
+    - workload_class: calendar_refresh
+      warehouse: FILL
+      min: 1
+      max: 2
+    - workload_class: nrt_readers
+      warehouse: FILL
+      min: 1
+      max: 2
+    - workload_class: transform
+      warehouse: FILL
+      min: 1
+      max: 4
+    - workload_class: quality
+      warehouse: FILL
+      min: 1
+      max: 1

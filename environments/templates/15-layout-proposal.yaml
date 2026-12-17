@@ -1,0 +1,23 @@
+# Blackboard record. This record is not a section of the binding.
+# Writer: Platform Engineer.
+# Bring this record in with the keys empty.
+# Replace object, environment_id, and revision.
+# Physical layout waits until the question set has two answers.
+# Do not set applied to true in this record.
+# An applied cluster key belongs on the table, as physical layout.
+# Do not copy cluster keys onto the name map.
+
+record_type: layout_proposal
+section: layout_proposal
+environment_id: FILL
+revision: FILL
+body:
+  object: FILL
+  status: withheld
+  applied: false
+  evidence: none
+  cluster_keys: []
+  partition: null
+  cliff: false
+  cliff_reason: null
+  reason: Physical layout waits until the question set has two answers.

@@ -1,0 +1,14 @@
+# Blackboard record.
+# Writer: Platform Engineer.
+# Fixture traces for cost, latency, and tool misuse land here.
+# Replace the destination.
+# Example: log://agent-audit.
+
+record_type: environment_binding
+section: audit_log
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: platform_engineer
+  destination: FILL

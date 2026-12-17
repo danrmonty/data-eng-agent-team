@@ -1,0 +1,18 @@
+# Blackboard record.
+# Writer: data product owner.
+# Three clocks. Do not reuse one number for all three.
+# Replace each FILL.
+
+record_type: environment_binding
+section: retention
+environment_id: FILL
+revision: FILL
+body:
+  status: declared
+  writer: data_product_owner
+  # Days of access history the layout job can read.
+  query_history_days: FILL
+  # Days of table time travel.
+  time_travel_days: FILL
+  # Days a quarantined row stays in quarantine.
+  quarantine_days: FILL
