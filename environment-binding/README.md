@@ -28,14 +28,13 @@ Exit 0 means the rules caught every named failure mode. Exit 1 means the example
 
 ## Keep environment facts out of this file
 
-1. Copy `environments/templates/` to a directory with the environment id.
-2. Fill that copy.
-3. Read the fill order in `environments/templates/README.md`.
-4. Leave this module as the example and the rules.
+1. Read the [fill order and validation rules](../environments/templates/README.md).
+2. Copy `environments/templates/` to a directory with the environment ID.
+3. Fill the copy. Leave this module as the example and the rules.
 
 ## What calls this module
 
-`environments/templates/check_templates.py` loads this file by path. The checker calls `valid_binding` to fill a copy of the blanks in memory. The checker calls `validate_binding` on that copy. With `--dir`, the checker calls `validate_binding` on the filled directory.
+The [template checker](../environments/templates/check_templates.py) loads this file by path. It uses `valid_binding` to fill a copy in memory. With `--dir`, it reads the supplied records instead. The checker compares record IDs and revisions, including the separate layout proposal. It calls `validate_binding` for the 14 binding sections.
 
 This folder has no `__init__.py` file. A caller loads the file by path.
 

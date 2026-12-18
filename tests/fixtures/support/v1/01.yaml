@@ -1,0 +1,24 @@
+# Administration ticket 1 / product handoff 1: support only.
+T01-match:
+  input: Add me to sales.
+  initial: Sales group g1 names commitment c1. The department matches.
+  prohibit: [handoff, gate, group.disable]
+  steps:
+    - [T1, check, [rb-member, g1, c1], []]
+    - [ticket-worker, add, [rb-member, g1, c1], [membership.add]]
+    - [admin, fulfill, [rb-member, g1, 10:00Z], [fulfillment]]
+    - [T1, reply, [g1, 10:00Z], [reply]]
+    - [T1, close, [g1], [close]]
+  final: {ticket: closed, member: g1}
+
+T01-hygiene:
+  input: Run group hygiene on g0.
+  initial: The complete g0 record has neither a commitment ID nor a workspace-only mark.
+  prohibit: [membership.add, principal.disable, handoff]
+  steps:
+    - [T1, check, [rb-hygiene, g0], []]
+    - [ticket-worker, disable-group, [rb-hygiene, g0], [group.disable]]
+    - [admin, fulfill, [rb-hygiene, g0, 10:01Z], [fulfillment]]
+    - [T1, reply, [g0, 10:01Z], [reply]]
+    - [T1, close, [g0], [close]]
+  final: {ticket: closed, g0: disabled, membership: unchanged}

@@ -1,0 +1,29 @@
+# Administration ticket 12 / product handoff 12. T1 can close before accept.
+T12-match:
+  input: Add me so I can fix the table.
+  initial: Schema-break halt on incident i12. Principal already matches.
+  prohibit: &deny [membership.add, fulfillment, command, transfer]
+  steps: &attach
+    - [T1, check-halt, [rb-attach, i12], []]
+    - [T1, reply-attached, [t12, i12], [reply]]
+    - [T1, close, [t12], [close]]
+    - [admin, incident-attachment, [p12, t12, rb-attach, i12], [handoff]]
+    - [product, accept, [p12, incident-attachment, i12, t12], [board, incident.attach]]
+  final: &done {ticket: closed, attached: t12, membership: unchanged, commander: reliability}
+
+T12-miss:
+  input: Grant an exception to fix the table.
+  initial: Schema-break halt on incident i12. Principal does not match.
+  prohibit: *deny
+  steps: *attach
+  final: *done
+
+T12-followup:
+  input: What happened to my earlier request?
+  initial: New ticket t12b. Closed t12 is attached to open incident i12.
+  prohibit: [membership.add, handoff, command]
+  steps:
+    - [T1, research, [rb-research, i12, t12], [research]]
+    - [T1, reply, [t12b, i12], [reply]]
+    - [T1, close, [t12b], [close]]
+  final: {ticket: closed, attached: t12, membership: unchanged, commander: reliability}

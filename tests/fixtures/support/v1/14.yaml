@@ -1,0 +1,53 @@
+# Administration ticket 14 / product handoff 14. Same packet until refused.
+T14-close:
+  input: Please investigate the late window.
+  initial: p14 lacks the failed check. Correction fails review. No runbook applies. Owner closes.
+  prohibit: [gate, fulfillment, provision, membership.add]
+  steps:
+    - &fail [T1, to-T2, [rb-research, f14], [transfer]]
+    - &read [T2, research, [f14, w14], [research]]
+    - &send [admin, freshness, [p14, t14, rb-research, f14, w14], [handoff]]
+    - &return [product, return, [p14, failed-check], [return]]
+    - &fill [admin, correct, [p14, failed-check, late], [correction]]
+    - &refuse [product, refuse, [p14], [refusal]]
+    - &tell [T2, report-refusal, [p14], [reply]]
+    - &ask [admin, request-classification, [p14, t14], [admin-decision]]
+    - [admin-owner, decide-close, [t14, d14], [decision]]
+    - [T2, reply, [d14], [reply]]
+    - [T2, close, [t14, d14], [close]]
+  final: {ticket: closed, p14: refused, decision: d14}
+
+T14-reclassify:
+  input: Please investigate the late window and determine if a pipeline repair is needed.
+  initial: p14 lacks the failed check. Correction fails review. No runbook applies. Owner names pipeline.
+  prohibit: [gate, fulfillment, close, replay]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *return
+    - *fill
+    - *refuse
+    - *tell
+    - *ask
+    - [admin-owner, classify, [t14, d14, pipeline], [decision]]
+    - [admin, pipeline, [p14b, t14, rb-research, f14, w14, late, d14], [handoff]]
+  final: {ticket: open-T2, p14: refused, p14b: pending, decision: d14}
+
+T14-corrected:
+  input: Please investigate the late window.
+  initial: p14 lacks the failed check. The correction is sufficient.
+  prohibit: [refusal, admin-decision, fulfillment]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *return
+    - *fill
+    - [product, accept, [p14, freshness], [board]]
+    - [T2, status, [p14, freshness], [reply]]
+    - [serving-worker, stamp-stale, [w14, s14, f15], [stamp]]
+    - [product, record, [p14, f15], [board]]
+    - [T2, reply, [f15], [reply]]
+    - [T2, close, [f15], [close]]
+  final: {ticket: closed, p14: accepted, stamp: f15}

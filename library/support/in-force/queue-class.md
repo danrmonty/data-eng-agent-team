@@ -21,7 +21,7 @@ Ticket triage sorts a request before work starts. A service request asks for som
 
 ## Scope in this org
 
-T1 classifies each ticket as one queue class. A service request is a published template whose checks can pass: membership, an empty data space, a leaver, a mover drop, or a research reply. That class ends in a fulfillment or a cited reply. The file is `library/in-force/fulfillment.md`.
+T1 assigns one queue class to each ask. A service request uses a published [runbook](runbook.md). It ends in a [fulfillment](../../in-force/fulfillment.md) or a cited reply.
 
 A complaint that a governed number is wrong stays a research reply when `skills/route-seam.md` says a published record already explains it. Otherwise the check fails and the act is to T2. T1 does not write the handoff packet. The class, when T2 still cannot close on a runbook, is the one that skill names.
 

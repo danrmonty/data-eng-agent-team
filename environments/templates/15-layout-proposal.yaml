@@ -12,6 +12,7 @@ section: layout_proposal
 environment_id: FILL
 revision: FILL
 body:
+  writer: platform_engineer
   object: FILL
   status: withheld
   applied: false

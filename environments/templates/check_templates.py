@@ -27,23 +27,6 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE_DIR = Path(__file__).resolve().parent
 PROTO = ROOT / "environment-binding" / "binding_prototype.py"
 
-BINDING_SECTIONS = (
-    "identity",
-    "connections",
-    "guardrails",
-    "name_map",
-    "object_directory",
-    "quality",
-    "sql_standards",
-    "retention",
-    "query_log",
-    "reader_registry",
-    "alarm_routes",
-    "scaling",
-    "audit_log",
-    "incident_index",
-)
-
 
 def load_prototype():
     spec = importlib.util.spec_from_file_location("binding_prototype", PROTO)
@@ -54,15 +37,22 @@ def load_prototype():
     return module
 
 
+proto = load_prototype()
+BINDING_SECTIONS = tuple(proto.SECTION_WRITERS)
+
+
 def load_records(directory: Path) -> list[dict[str, Any]]:
     paths = sorted(directory.glob("*.yaml"))
     if not paths:
         raise SystemExit(f"no yaml records in {directory}")
     records = []
     for path in paths:
-        data = yaml.safe_load(path.read_text())
+        try:
+            data = yaml.safe_load(path.read_text())
+        except (yaml.YAMLError, ValueError, OSError) as exc:
+            raise SystemExit(f"{path.name}: <root>: cannot read YAML: {exc}") from None
         if not isinstance(data, dict):
-            raise SystemExit(f"{path.name} is not a mapping")
+            raise SystemExit(f"{path.name}: <root>: mapping required")
         data["_file"] = path.name
         records.append(data)
     return records
@@ -88,42 +78,60 @@ def contains_fill(node: Any) -> bool:
     return bool(fills(node))
 
 
-def assemble(records: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+def assemble(records: list[dict[str, Any]], *, filled: bool = False) -> tuple[dict[str, Any], list[str]]:
     errors: list[str] = []
     binding: dict[str, Any] = {}
-    env_ids = set()
-    revisions = set()
-    seen = set()
+    sources = {}
     for record in records:
+        filename = record["_file"]
         kind = record.get("record_type")
-        if kind == "layout_proposal":
-            continue
-        if kind != "environment_binding":
-            errors.append(f"{record['_file']} has record_type {kind!r}")
-            continue
         section = record.get("section")
+        if kind not in ("environment_binding", "layout_proposal"):
+            errors.append(f"{filename}: record_type: expected environment_binding or layout_proposal")
+            continue
+        if kind == "layout_proposal":
+            if section != "layout_proposal":
+                errors.append(f"{filename}: section: expected layout_proposal")
+            if not isinstance(record.get("body"), dict):
+                errors.append(f"{filename}: body: mapping required")
+            continue
         if section not in BINDING_SECTIONS:
-            errors.append(f"{record['_file']} has unknown section {section!r}")
+            errors.append(f"{filename}: section: unknown binding section {section!r}")
             continue
-        if section in seen:
-            errors.append(f"duplicate section {section}")
-        seen.add(section)
-        body = record.get("body")
-        if not isinstance(body, dict):
-            errors.append(f"{record['_file']} has no body")
+        if section in sources:
+            errors.append(f"{filename}: section: duplicate {section} from {sources[section]}")
             continue
-        binding[section] = body
-        env_ids.add(record.get("environment_id"))
-        revisions.add(record.get("revision"))
-    missing = [name for name in BINDING_SECTIONS if name not in seen]
-    for name in missing:
-        errors.append(f"missing section {name}")
-    if len(env_ids) != 1:
-        errors.append(f"environment_id values differ: {sorted(map(str, env_ids))}")
-    if len(revisions) != 1:
-        errors.append(f"revision values differ: {sorted(map(str, revisions))}")
-    if len(revisions) == 1:
-        binding["revision"] = next(iter(revisions))
+        sources[section] = filename
+        binding[section] = record.get("body")
+        if section == "identity":
+            binding["revision"] = record.get("revision")
+
+    # The proposal shares the envelope but never becomes a binding section.
+    identity_file = sources.get("identity")
+    identity = binding.get("identity")
+    expected = {
+        "environment_id": identity.get("environment_id") if isinstance(identity, dict) else None,
+        "revision": binding.get("revision"),
+    }
+    for record in records:
+        filename = record["_file"]
+        for field, reference in expected.items():
+            value = record.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{filename}: {field}: nonempty string required")
+            elif isinstance(reference, str) and reference.strip() and value != reference:
+                target = "body.environment_id" if field == "environment_id" else "revision"
+                errors.append(f"{filename}: {field}: must match {identity_file} {target}")
+
+    if filled:
+        errors.extend(check_filled_layout(records))
+        errors.extend(proto.validate_binding(binding, sources))
+    else:
+        for section in BINDING_SECTIONS:
+            if section not in sources:
+                errors.append(f"section: missing required record for {section}")
+            elif not isinstance(binding[section], dict):
+                errors.append(f"{sources[section]}: body: mapping required")
     return binding, errors
 
 
@@ -161,7 +169,9 @@ def check_blank_layout(records: list[dict[str, Any]]) -> list[str]:
     if len(found) != 1:
         errors.append(f"expected one layout proposal, found {len(found)}")
         return errors
-    body = found[0].get("body") or {}
+    body = found[0].get("body")
+    if not isinstance(body, dict):
+        return errors  # assemble reports malformed bodies.
     if body.get("status") != "withheld":
         errors.append("blank layout proposal status is not withheld")
     if body.get("applied") is not False:
@@ -174,9 +184,26 @@ def check_blank_layout(records: list[dict[str, Any]]) -> list[str]:
 def check_filled_layout(records: list[dict[str, Any]]) -> list[str]:
     errors = []
     for record in layout_records(records):
-        body = record.get("body") or {}
-        if body.get("applied") is True:
-            errors.append(f"{record['_file']} marks a layout proposal applied")
+        body = record.get("body")
+        if not isinstance(body, dict):
+            continue  # assemble reports malformed bodies.
+        prefix = f"{record['_file']}: body"
+        if body.get("writer") != "platform_engineer":
+            errors.append(f"{prefix}.writer: expected platform_engineer")
+        for field in ("object", "evidence"):
+            if not isinstance(body.get(field), str) or not body[field].strip():
+                errors.append(f"{prefix}.{field}: nonempty string required")
+        if body.get("status") not in ("withheld", "derived"):
+            errors.append(f"{prefix}.status: withheld or derived required")
+        if body.get("applied") is not False:
+            errors.append(f"{prefix}.applied: Boolean false required")
+        if not isinstance(body.get("cluster_keys"), list):
+            errors.append(f"{prefix}.cluster_keys: list required")
+        if not isinstance(body.get("cliff"), bool):
+            errors.append(f"{prefix}.cliff: Boolean required")
+        for field in ("partition", "cliff_reason", "reason"):
+            if field not in body or not isinstance(body[field], (str, type(None))):
+                errors.append(f"{prefix}.{field}: string or null required")
     return errors
 
 
@@ -188,8 +215,6 @@ def main() -> int:
         help="Directory of filled records. Default checks the blank templates.",
     )
     args = parser.parse_args()
-    proto = load_prototype()
-
     if args.dir:
         directory = args.dir
         records = load_records(directory)
@@ -202,10 +227,7 @@ def main() -> int:
             for slot in open_slots:
                 print(f"  {slot}")
             return 2
-        binding, errors = assemble(records)
-        errors.extend(check_filled_layout(records))
-        if not errors:
-            errors.extend(proto.validate_binding(binding))
+        _, errors = assemble(records, filled=True)
         if errors:
             print("binding rejected:")
             for error in errors:
@@ -215,7 +237,7 @@ def main() -> int:
         return 0
 
     records = load_records(TEMPLATE_DIR)
-    binding, errors = assemble(records)
+    _, errors = assemble(records)
     errors.extend(check_blank_layout(records))
     open_slots = []
     for record in records:
@@ -241,13 +263,10 @@ def main() -> int:
         record["revision"] = example["revision"]
         filled_records.append(record)
 
-    filled, fill_errors = assemble(filled_records)
-    fill_errors.extend(check_filled_layout(filled_records))
-    leftover = fills(filled)
+    _, fill_errors = assemble(filled_records, filled=True)
+    leftover = fills(filled_records)
     if leftover:
         fill_errors.append("filled copy still has FILL: " + ", ".join(leftover))
-    if not fill_errors:
-        fill_errors.extend(proto.validate_binding(filled))
     if fill_errors:
         print("filled copy rejected:")
         for error in fill_errors:

@@ -45,6 +45,7 @@ Source: Volume monitoring.
 
 id: oc-downstream-impact-lineage
 status: recognized
+redirect: lineage
 source_terms:
   - "Downstream impact / lineage"
 
@@ -56,6 +57,7 @@ Source: the support term list. The definition is the lineage note.
 
 id: oc-consumer-notification
 status: recognized
+redirect: gold-promotion
 source_terms:
   - "Consumer notification"
 
@@ -106,6 +108,7 @@ Source: Warehouse-operations practice. Quota rules are `library/data-eng/in-forc
 
 id: oc-backfill-request
 status: recognized
+redirect: remediation-worker
 source_terms:
   - "Backfill request"
 
@@ -117,6 +120,7 @@ Source: the support term list. The definition is the remediation-worker note.
 
 id: oc-schema-change-request
 status: recognized
+redirect: schema-evolution
 source_terms:
   - "Schema change request"
 

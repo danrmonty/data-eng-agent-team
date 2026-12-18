@@ -1,0 +1,72 @@
+# Administration ticket 9 / product handoffs 7, 9, 2 and 10.
+T09-rule:
+  input: The definition excludes returns. It should include them.
+  initial: The asker correctly quotes def9 for m9.
+  prohibit: &deny [value, replay, definition.change, gold.promote]
+  steps:
+    - &fail [T1, to-T2, [a9, rb-research, disputed-rule], [transfer]]
+    - &read [T2, research, [m9, def9], [research]]
+    - &send [admin, metric-meaning, [p9, a9, rb-research, m9, def9, disputed-rule], [handoff]]
+    - &accept [product, accept, [p9, metric-meaning], [board]]
+    - &status [T2, status, [p9, metric-meaning], [reply]]
+    - &gate [metric-steward, request-gate, [p9], [gate]]
+    - &decide [product-owner, decide, [p9, d9], [decision]]
+    - &record [product, record, [p9, d9], [board]]
+    - &reply [T2, reply, [d9], [reply]]
+    - &close [T2, close, [a9, d9], [close]]
+  final: {ticket: closed, decision: d9, gold: unchanged}
+
+T09-reader:
+  input: Change the rule and add a new reader.
+  initial: def9 is disputed. Commitment c9 excludes the reader. The owner declines access.
+  prohibit: [value, definition.change, gold.promote, membership.add]
+  steps:
+    - [T1, split, [t9, a9, b9], [meaning-record, access-record]]
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *gate
+    - *decide
+    - *record
+    - *reply
+    - *close
+    - [T1, to-T2, [b9, rb-member, c9], [transfer]]
+    - [T2, research, [b9, c9], [research]]
+    - [admin, consumer-commitment, [p9b, b9, rb-member, c9, new-reader], [handoff]]
+    - [product, accept, [p9b, consumer-commitment], [board]]
+    - [T2, status, [p9b, consumer-commitment], [reply]]
+    - [product, request-gate, [p9b], [gate]]
+    - [product-owner, decline, [p9b, d9b], [decision]]
+    - [product, record, [p9b, d9b], [board]]
+    - [T2, reply, [d9b], [reply]]
+    - [T2, close, [b9, d9b], [close]]
+  final: {meaning: closed, access: closed, membership: unchanged}
+
+T09-defect:
+  input: The rule is wrong. The value also includes returns contrary to the rule.
+  initial: m9 is fresh per stamp9. No contract check. Quality will confirm conformance.
+  prohibit: *deny
+  steps:
+    - [T1, split, [t9, a9, b9], [meaning-record, defect-record]]
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *gate
+    - *decide
+    - *record
+    - *reply
+    - *close
+    - [T1, to-T2, [b9, rb-research, unexplained], [transfer]]
+    - [T2, research, [m9, def9, stamp9, contract9], [research]]
+    - [admin, data-defect, [p9b, b9, rb-research, m9, def9, stamp9, contract9, unexplained, "The value also includes returns contrary to the rule."], [handoff]]
+    - [product, accept, [p9b, data-defect], [board]]
+    - [T2, status, [p9b, data-defect], [reply]]
+    - [quality-worker, accuracy, [m9, contract9, check9], [check]]
+    - [product, stands, [p9b, check9], [board]]
+    - [T2, reply, [p9b, check9, nl-path], [reply]]
+    - [T2, close, [b9, check9], [close]]
+  final: {meaning: closed, defect: closed, surface: unchanged}

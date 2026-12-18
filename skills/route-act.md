@@ -1,6 +1,6 @@
 # Route the act
 
-Before a seat names an act, load this skill. The acts are send-back, rejection, non-prod authorization, unit repair, unit hold, and a packet to the owner.
+Before a product seat names a design or build act, load this skill. For administration or a cross-team packet, use [Route the seam](route-seam.md).
 
 Use the one row that matches the situation. Obey the Writer cell. Then load the scope note.
 

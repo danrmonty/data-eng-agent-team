@@ -22,9 +22,9 @@ An access group is a named set of principals. Membership follows a written rule.
 
 A runbook step writes the group record. The step copies the reader class from a recorded consumer commitment, or it marks the group workspace-only after an administration decision. A workspace-only group names no catalog entry, no published surface, and no row or column policy. The ticket worker does not compose a new rule. A rule that is only a preference is not a rule.
 
-The ticket worker adds or removes a principal only under a fulfillment that names that runbook. A match is a principal whose attributes meet the written rule. A group with no commitment id and no workspace-only mark is disabled by the hygiene runbook. The file is `library/support/in-force/runbook.md`.
+The ticket worker adds or removes a principal only under a fulfillment that names the runbook. A match means that the principal's attributes meet the written rule. The [fulfillment rules](../../in-force/fulfillment.md) specify the separate hygiene action and the evidence it requires.
 
-A miss that the written rule explains closes on the support queue. T2 cites the failed clause. A request for a new reader, a wider row set, or a wider column set is a consumer commitment. It is a human gate of the data product owner. The group record does not invent that commitment. Column-level security and row-level security stay platform enforcement. This group does not open a second governance regime. The file is `library/data-eng/in-force/federated-governance.md`.
+For an existing rule, T2 uses the [membership procedure](../../../skills/route-seam.md#membership-requests) before a failed-clause reply. A request to widen a consumer commitment requires the data product owner's decision. The group record cannot create a commitment. The platform enforces row and column policies under [federated governance](federated-governance.md).
 
 An access group does not grant tools to a data-product worker. Credential scope for those workers stays unnamed.
 

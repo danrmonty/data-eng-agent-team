@@ -18,19 +18,21 @@ distinguishes:
 
 ## Definition
 
-Fulfillment carries out an access change that a record already allows. Industry service-request practice separates the approval from the apply. The applier does not become the approver.
+Fulfillment executes one approved change to access or creates one empty data space. The worker that applies the change does not approve it.
 
 ## Scope in this org
 
-The ticket worker is the only writer, and only while a runbook step is running. The fulfillment record names that runbook id. The administration supervisor records a fulfillment only when one of these is already true:
+Only the ticket worker performs the apply, and only during the published runbook step. The administration supervisor records the result with the runbook ID, target ID, and time. The permitted cases are:
 
 - A principal matches the written rule of an access group, and that group names a consumer commitment or is marked workspace-only. The group may be a different published group than the one the asker named. When the principal matches and the group record disagrees, the same membership runbook applies again.
+- The administration owner approves a workspace-only mismatch under the [administration decision](../support/in-force/administration-decision.md) rule. The runbook requires the decision ID. The group cannot read a published surface.
+- The published hygiene runbook verifies that the group has neither a commitment ID nor a workspace-only mark. The ticket worker disables only that group. The target ID is the group ID. This action cannot add a member or disable a principal. An incomplete lookup is not proof that both marks are absent.
 - The act is one empty data space inside the recorded quota.
 - A leaver disables a principal.
 - A mover no longer matches a product group, and the apply removes that membership.
 - A provision request names a playbook revoke, a recorded consumer commitment, or a recorded gold-promotion reader list, and the apply is one of the acts above.
 
-A ticket that asks for two of a group change, a data space, and a product change is two records before any fulfillment. The act is two records. T1 writes one record per ask. One fulfillment record contains one apply.
+Before any fulfillment, T1 splits a mixed ticket into one record per ask. The act name is **two records**. It does not limit a ticket to two asks. One fulfillment record contains one apply.
 
 Two ticket workers never receive the same principal on the same group, or the same data space name. The act is void the apply. The tier that owns the ticket voids the second assignment.
 

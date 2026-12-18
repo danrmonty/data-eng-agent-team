@@ -1,8 +1,6 @@
 # Vocabulary library
 
-This folder holds three vocabularies. Data-eng terms live in `data-eng/`, with lookup in `registry.md`. Support terms from `terms/term-list-on-call-support.md` live in `support/`, with lookup in `support/registry.md`. Notes both teams use live in `in-force/`. `data-agent-build.current.md` assigns product duties. `data-administration-build.current.md` assigns the on-call queue.
-
-An agent does the procedure in `skills/resolve-label.md` before it plans, writes a record, or calls a tool.
+The [product registry](registry.md) lists [data engineering](data-eng/) and [shared](in-force/) terms. The [support registry](support/registry.md) lists [support](support/) terms. Agents use [Resolve a label](../skills/resolve-label.md) before a plan, record, prompt, or tool call.
 
 ## Two statuses
 
@@ -12,17 +10,10 @@ An agent does the procedure in `skills/resolve-label.md` before it plans, writes
 
 ## Precedence
 
-1. An in-force scope note wins on meaning. It wins over a sentence in `data-agent-build.current.md`. It wins over a sentence in `data-administration-build.current.md`. It wins over a sentence in `skills/`.
-2. The industry definition applies where the scope note is silent.
-3. `data-agent-build.current.md` assigns who can act on a data product. `data-administration-build.current.md` assigns who can act on the support queue: published runbooks, templated requests, and questions answered from the product knowledge. A skill does not assign a seat. A recognized term does not assign a seat.
-4. If a scope note and either build document disagree, the agent stops. The agent records the conflict on the blackboard. The data product owner edits the scope note, or edits `data-agent-build.current.md` when that file is the one that disagrees. The administration owner edits `data-administration-build.current.md` when that file is the one that disagrees. The agent does not pick a third meaning.
-5. If a skill and a scope note disagree, the agent stops. The agent records the conflict on the blackboard. The data product owner edits one of the two files. The agent does not pick a third meaning.
-6. Do the retired-label rewrite in `skills/resolve-label.md` before the label enters a record, a prompt, or a tool call.
-7. If `library/registry.md` and `library/support/registry.md` send one label to the same file, that file is the meaning. If they send it to two different files, the agent stops and records both paths. `library/support/conflicts.md` is the rewrite list for names that already have one act.
-
-## How an agent loads a term
-
-The procedure is `skills/resolve-label.md`. Do that procedure before a plan, a blackboard record, a prompt, or a tool call.
+1. The in-force scope note defines the local meaning. The industry definition applies only where that note is silent.
+2. The [product build](../data-agent-build.current.md) and [administration build](../data-administration-build.current.md) assign duties. Neither a recognized term nor a skill assigns a seat.
+3. If a build document or skill conflicts with a scope note, stop the affected action. Record the conflict on the blackboard. The data product owner corrects scope notes, skills, or the product build. The administration owner corrects the administration build.
+4. For registry disagreements and retired names, follow [Resolve a label](../skills/resolve-label.md). The [resolved names](support/conflicts.md) explain the decisions. Do not infer a third meaning.
 
 ## File shape
 
@@ -34,17 +25,23 @@ The four sections are Definition, Scope in this org, Not this term, and Source.
 
 Definition is the industry consensus, in paraphrase. Scope is the rule in this organization. Source names the work that the definition follows. Source is not a quotation.
 
-A recognized entry uses a heading, an `id`, `status`, and `source_terms`. It then gives a short definition. If the organization narrows the term, the entry adds a local note. The entry ends with a Source line.
+A recognized entry starts with a heading and YAML metadata: `id`, `status`, and `source_terms`. A blank line separates the metadata from the definition. The entry ends with a Source line.
+
+An optional `redirect` names the ID of the canonical definition. The original entry still owns the source term. The registry uses the destination's status and exact file or heading. A redirect cannot point to another redirect.
 
 ## What this library does not do
 
 The library does not staff a feature store. It does not choose Kafka or a warehouse. It does not add a seat because a word appears on a source list. Those lists are inventories.
 
-Coverage is recorded so that every source bullet has one home. Coverage is not a claim that every bullet is a duty. `check_coverage.py` exits 0 only when each of these checks passes:
+## Validate the registries
+
+Install PyYAML with the [repository setup instructions](../README.md#run-the-checks). From the repository root, run `python3 library/check_coverage.py`.
+
+The checker verifies references, not the meaning of the prose. Exit `0` means these checks passed:
 
 - Each bullet in `terms/term-list-data-engineering.md` and `terms/term-list-ai-agent-team.md` is owned by exactly one data-eng or shared entry.
 - Each bullet in `terms/term-list-on-call-support.md` is owned by exactly one support entry, and by no data-eng or shared entry.
-- A label that both registries send to different files is listed in `library/support/conflicts.md`.
-- Each recognized `id` is unique.
+- Each `id` is unique across both teams and both statuses.
 - Each in-force file has the required front matter keys and the four sections.
-- `registry.md` resolves each preferred label, alias, source term, and retired label.
+- Each registry row has the expected status and destination. A recognized destination includes its exact heading.
+- After case folding, all matches agree on status, file path, and exact heading. A conflict record cannot make an ambiguous lookup pass.

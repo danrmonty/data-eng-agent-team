@@ -21,13 +21,15 @@ A runbook is a versioned procedure for a known request or a known question. It h
 
 ## Scope in this org
 
-The scope notes already require these runbooks: a membership match, one empty data space inside quota, a leaver disable, a mover drop, disable of an access group that has no commitment id and no workspace-only mark, an incident attachment when the surface is halted, and a research reply that cites records and withholds a governed number. The administration supervisor records those runbooks from the notes. T1 and T2 do not author them on a ticket.
+The administration supervisor records the required runbooks: membership, empty data space, leaver, mover, group hygiene, incident attachment, and research reply. T1 and T2 do not author them on a ticket.
+
+The [fulfillment scope](../../in-force/fulfillment.md) limits each template to one permitted action. The hygiene runbook requires a complete group record. If either a commitment ID or a workspace-only mark exists, the worker must not disable the group.
 
 When the asker says a governed number is wrong, that research reply cites the record that explains the surprise, or the check fails and the act is to T2. The class split is `skills/route-seam.md`.
 
 The administration owner owns the runbook set. A review that adds a step, an apply, or a readable source is an administration decision. The file is `library/support/in-force/administration-decision.md`. The supervisor records the approved text. T1 and T2 do not review a runbook into a new step during a ticket.
 
-The ticket worker executes the steps of one runbook. A failed check stops that runbook. T1 records to T2 once. T2 either selects another published runbook whose checks pass, or the administration supervisor writes a handoff packet. The membership runbook may name a different published group whose rule the principal matches. It may also apply again when the principal matches and the group record disagrees. The packet lists the runbook ids tried and the record ids read.
+The ticket worker executes one runbook at a time. A failed check stops that runbook. T1 records to T2 once. T2 follows the [membership procedure](../../../skills/route-seam.md#membership-requests) for a failed membership check. The administration supervisor writes a handoff packet only for a product class.
 
 Lookup of Runbook opens this file. A playbook is a different label. Lookup of Playbook opens `library/data-eng/in-force/remediation-worker.md`.
 

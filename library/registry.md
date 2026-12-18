@@ -1,8 +1,7 @@
 # Registry
 
-Resolve a label, an alias, a source term, or a retired label here. Then open the file.
-In-force scope notes win on meaning. Recognized entries do not create a seat, a gate, or a write.
-If the status is retired, open `library/retired-labels.md` and write the preferred label.
+Use [Resolve a label](../skills/resolve-label.md) with this table and the [support registry](support/registry.md).
+Source spellings stay in the table even when they require a rewrite.
 
 | Label | Status | File |
 | --- | --- | --- |
@@ -272,7 +271,7 @@ If the status is retired, open `library/retired-labels.md` and write the preferr
 | Entity Resolution | recognized | `library/data-eng/recognized/ontology.md#Entity Resolution` |
 | Entity-centric modeling | recognized | `library/data-eng/recognized/modeling.md#Entity-centric modeling` |
 | Environment simulation | recognized | `library/data-eng/recognized/agents.md#Environment simulation` |
-| Episodic memory | in-force | `library/data-eng/in-force/incident-memory.md` |
+| Episodic memory | retired | `library/retired-labels.md` |
 | episodic memory | retired | `library/retired-labels.md` |
 | error budget | in-force | `library/data-eng/in-force/service-level.md` |
 | ETL | recognized | `library/data-eng/recognized/ingestion.md#ETL` |
@@ -598,7 +597,7 @@ If the status is retired, open `library/retired-labels.md` and write the preferr
 | Scheduled profiling and monitoring jobs | recognized | `library/data-eng/recognized/quality.md#Scheduled profiling and monitoring jobs` |
 | Schema change request | in-force | `library/data-eng/in-force/schema-evolution.md` |
 | Schema drift | in-force | `library/data-eng/in-force/schema-evolution.md` |
-| Schema Drift Detection | recognized | `library/data-eng/recognized/quality.md#Schema Drift Detection` |
+| Schema Drift Detection | recognized | `library/data-eng/recognized/quality.md#Schema drift detection` |
 | Schema drift detection | recognized | `library/data-eng/recognized/quality.md#Schema drift detection` |
 | Schema Evolution | in-force | `library/data-eng/in-force/schema-evolution.md` |
 | schema evolution | in-force | `library/data-eng/in-force/schema-evolution.md` |
@@ -787,7 +786,3 @@ If the status is retired, open `library/retired-labels.md` and write the preferr
 | Z-order / Liquid Clustering | recognized | `library/data-eng/recognized/architecture.md#Z-order / Liquid Clustering` |
 | Z-order Pruning | recognized | `library/data-eng/recognized/query.md#Z-order Pruning` |
 | Zero-copy Data Sharing | recognized | `library/data-eng/recognized/quality.md#Zero-copy Data Sharing` |
-
-## Retired aliases
-
-The ban list is `retired-labels.md`.

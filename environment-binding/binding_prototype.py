@@ -14,18 +14,27 @@ The README there is the fill order.
 from __future__ import annotations
 
 import copy
+from datetime import date
 from typing import Any
 
 
-SEATS = {
-    "data_product_owner",
-    "supervisor",
-    "architect",
-    "analytics_engineer",
-    "platform_engineer",
-    "metric_steward",
-    "reliability_engineer",
+SECTION_WRITERS = {
+    "identity": "data_product_owner",
+    "connections": "platform_engineer",
+    "guardrails": "data_product_owner",
+    "name_map": "architect",
+    "object_directory": "platform_engineer",
+    "quality": "reliability_engineer",
+    "sql_standards": "analytics_engineer",
+    "retention": "data_product_owner",
+    "query_log": "platform_engineer",
+    "reader_registry": "metric_steward",
+    "alarm_routes": "reliability_engineer",
+    "scaling": "platform_engineer",
+    "audit_log": "platform_engineer",
+    "incident_index": "reliability_engineer",
 }
+OBSERVED = {"object_directory", "query_log", "reader_registry", "incident_index"}
 
 QUALITIES = {
     "completeness",
@@ -214,6 +223,7 @@ def valid_binding() -> dict[str, Any]:
                 {
                     "symptom": "error_budget_exhausted",
                     "destination": "pagerduty",
+                    "destination_ref": "service-example",
                     "target": "data_product_owner",
                     "action": "halt_new_gold_promotion",
                     "keeps": "serving_refresh_and_healthy_grain",
@@ -221,12 +231,14 @@ def valid_binding() -> dict[str, Any]:
                 {
                     "symptom": "burn_before_breach",
                     "destination": "pagerduty",
+                    "destination_ref": "service-example",
                     "target": "reliability_engineer",
                     "action": "alert_only",
                 },
                 {
                     "symptom": "delay_catalog_opened",
                     "destination": "owner_notice",
+                    "destination_ref": "channel-example",
                     "target": "data_product_owner",
                     "action": "notify_once",
                 },
@@ -248,6 +260,7 @@ def valid_binding() -> dict[str, Any]:
                 {
                     "symptom": "nrt_lag_daily_healthy",
                     "destination": "pagerduty",
+                    "destination_ref": "service-example",
                     "target": "reliability_engineer",
                     "action": "alert_only",
                     "keeps": "healthy_grain",
@@ -286,7 +299,7 @@ def valid_binding() -> dict[str, Any]:
 def _walk(node: Any, path: str = ""):
     if isinstance(node, dict):
         for key, value in node.items():
-            child = f"{path}.{key}" if path else key
+            child = f"{path}.{key}" if path else str(key)
             yield child, key, value
             yield from _walk(value, child)
     elif isinstance(node, list):
@@ -294,150 +307,195 @@ def _walk(node: Any, path: str = ""):
             yield from _walk(value, f"{path}[{index}]")
 
 
-def validate_binding(doc: dict[str, Any]) -> list[str]:
+def validate_binding(doc: dict[str, Any], sources: dict[str, str] | None = None) -> list[str]:
     errors: list[str] = []
+    unavailable = set()
 
-    def need(section: str) -> dict[str, Any] | None:
-        value = doc.get(section)
-        if not isinstance(value, dict):
-            errors.append(f"missing section {section}")
-            return None
-        writer = value.get("writer")
-        if writer not in SEATS:
-            errors.append(f"{section} writer {writer!r} is outside the standing seats")
-        status = value.get("status")
-        if status not in {"declared", "observed", "derived"}:
-            errors.append(f"{section} has no epistemic status")
-        if status == "observed" and not value.get("watermark"):
-            errors.append(f"{section} is observed and has no watermark")
-        if status == "derived":
-            errors.append(f"{section} is derived inside the binding; proposals stay off the declared record")
-        return value
+    def error(path, reason):
+        section, dot, field = path.partition(".")
+        if section in unavailable:
+            return
+        if sources and section in sources:
+            path = f"{sources[section]}: body{dot}{field}"
+        errors.append(f"{path}: {reason}")
 
-    for section in (
-        "identity",
-        "connections",
-        "guardrails",
-        "name_map",
-        "object_directory",
-        "quality",
-        "sql_standards",
-        "retention",
-        "query_log",
-        "reader_registry",
-        "alarm_routes",
-        "scaling",
-        "audit_log",
-        "incident_index",
-    ):
-        need(section)
+    def text(row, path, *fields):
+        for field in fields:
+            value = row.get(field)
+            if not isinstance(value, str) or not value.strip():
+                error(f"{path}.{field}", "nonempty string required")
+
+    def integers(row, path, *fields):
+        for field in fields:
+            if type(row.get(field)) is not int:
+                error(f"{path}.{field}", "integer required")
+
+    def strings(row, path, field):
+        values = row.get(field)
+        if not isinstance(values, list) or not values:
+            error(f"{path}.{field}", "nonempty list of strings required")
+            return []
+        for index, value in enumerate(values):
+            if not isinstance(value, str) or not value.strip():
+                error(f"{path}.{field}[{index}]", "nonempty string required")
+        return [value for value in values if isinstance(value, str)]
+
+    def rows(section, field):
+        values = doc[section].get(field)
+        if not isinstance(values, list) or not values:
+            error(f"{section}.{field}", "nonempty list required")
+            return
+        for index, row in enumerate(values):
+            path = f"{section}.{field}[{index}]"
+            if isinstance(row, dict):
+                yield path, row
+            else:
+                error(path, "mapping required")
+
+    # Directory assembly already checks every record's revision.
+    if sources is None and (not isinstance(doc.get("revision"), str) or not doc["revision"].strip()):
+        error("revision", "nonempty string required")
+
+    # Isolate malformed sections so checks on other records can still run.
+    doc = doc.copy()
+    for section, writer in SECTION_WRITERS.items():
+        body = doc.get(section)
+        if not isinstance(body, dict):
+            error(section, "mapping required" if section in doc else "missing required section")
+            unavailable.add(section)
+            doc[section] = {}
+            continue
+        if body.get("writer") != writer:
+            error(f"{section}.writer", f"required writer is {writer}")
+        status = "observed" if section in OBSERVED else "declared"
+        if body.get("status") != status:
+            error(f"{section}.status", f"required status is {status}")
+        # PyYAML converts unquoted timestamps to date or datetime objects.
+        if status == "observed" and not isinstance(body.get("watermark"), date):
+            text(body, section, "watermark")
 
     for path, key, value in _walk(doc):
+        if not isinstance(key, str):
+            error(path, "string key required")
+            continue
         if key.lower() in SECRET_KEYS and isinstance(value, str) and not value.startswith("secret://"):
-            errors.append(f"raw secret at {path}")
+            error(path, "raw secret")
         if isinstance(value, str) and (
             "-----BEGIN" in value or value.startswith(("sk-", "ghp_", "xoxb-"))
         ):
-            errors.append(f"raw secret material at {path}")
+            error(path, "raw secret material")
         if key == "credential_scope" and value != "unassigned":
-            errors.append(f"credential scope filled at {path}; that assignment is still open")
+            error(path, "must stay unassigned")
         if key in {"formula", "metric_sql"}:
-            errors.append(f"inlined metric definition at {path}")
+            error(path, "inlined metric definition")
         if key == "is_cluster_key":
-            errors.append(f"cluster decision stored on the name map at {path}")
+            error(path, "cluster decision stored on the name map")
         if key == "applied" and value is True:
-            errors.append(f"derived layout marked applied at {path}")
+            error(path, "derived layout marked applied")
 
-    identity = doc.get("identity") if isinstance(doc.get("identity"), dict) else {}
-    standards = doc.get("sql_standards") if isinstance(doc.get("sql_standards"), dict) else {}
-    if identity and standards:
-        if standards.get("dialect") != identity.get("dialect"):
-            errors.append("sql standards dialect differs from identity dialect")
-        rules = standards.get("rules") or []
-        if not rules:
-            errors.append("sql standards have no linter rules")
-        for rule in rules:
-            if not isinstance(rule, dict) or not rule.get("rule_id"):
-                errors.append("sql standard has prose and no rule_id")
+    identity = doc["identity"]
+    text(
+        identity, "identity", "environment_id", "nonprod_catalog", "prod_catalog",
+        "dialect", "timezone", "week_start", "clock_source",
+    )
+    standards = doc["sql_standards"]
+    text(standards, "sql_standards", "linter", "dialect")
+    dialects = [row["dialect"] for row in (identity, standards) if row.get("dialect")]
+    if len(dialects) == 2 and dialects[0] != dialects[1]:
+        error("sql_standards.dialect", "must match identity.dialect")
+    for path, rule in rows("sql_standards", "rules"):
+        text(rule, path, "rule_id", "setting")
 
-    connections = doc.get("connections") if isinstance(doc.get("connections"), dict) else {}
-    items = connections.get("items") or []
-    if connections and not items:
-        errors.append("connections list no handles")
-    for item in items:
-        handle = item.get("secret_handle", "")
-        if not str(handle).startswith("secret://"):
-            errors.append("connection is missing a secret handle")
-        if "credential_scope" not in item:
-            errors.append("connection has no credential_scope slot")
+    text(doc["connections"], "connections", "blackboard_ref")
+    for path, item in rows("connections", "items"):
+        text(item, path, "name", "dialect", "host_ref", "secret_handle", "credential_scope")
+        if any(item.get("dialect") != dialect for dialect in dialects):
+            error(f"{path}.dialect", "must match identity.dialect and sql_standards.dialect")
+        if not str(item.get("secret_handle")).startswith("secret://"):
+            error(f"{path}.secret_handle", "secret:// handle required")
 
-    directory = doc.get("object_directory") if isinstance(doc.get("object_directory"), dict) else {}
-    for obj in directory.get("objects") or []:
-        if obj.get("layer") == "gold" and obj.get("released"):
-            ref = str(obj.get("definition_ref", ""))
-            if not ref.startswith("metric-store://"):
-                errors.append(f"{obj.get('name')} is released gold without a metric-store definition ref")
-            if not obj.get("stats_watermark"):
-                errors.append(f"{obj.get('name')} has no stats watermark")
+    text(doc["guardrails"], "guardrails", "cost_limit")
+    integers(doc["guardrails"], "guardrails", "row_limit", "statement_timeout_s")
+    for path, entry in rows("name_map", "entries"):
+        text(entry, path, "business_name", "physical_column", "cardinality")
+        if not isinstance(entry.get("conformed"), bool):
+            error(f"{path}.conformed", "Boolean required")
 
-    quality = doc.get("quality") if isinstance(doc.get("quality"), dict) else {}
-    if quality and not quality.get("playbook_ref"):
-        errors.append("quality has no playbook ref")
-    sampling = quality.get("sampling") or {}
-    if quality and sampling.get("payload") != "ids_only":
-        errors.append("anomaly sampling can return row values")
-    for check in quality.get("checks") or []:
-        if check.get("dimension") not in QUALITIES:
-            errors.append(f"quality dimension {check.get('dimension')!r} is outside the six")
-        if not check.get("clause_id"):
-            errors.append("quality check has no contract clause")
-        if not check.get("baseline_window"):
-            errors.append("quality check has no baseline window")
-        if check.get("action") not in {"quarantine", "fail_task", "page"}:
-            errors.append(f"quality action {check.get('action')!r} is not a gate")
+    for path, obj in rows("object_directory", "objects"):
+        text(obj, path, "name", "layer", "definition_ref", "contract_ref")
+        strings(obj, path, "columns")
+        if not isinstance(obj.get("stats_watermark"), date):
+            text(obj, path, "stats_watermark")
+        if not isinstance(obj.get("released"), bool):
+            error(f"{path}.released", "Boolean required")
+        if obj.get("layer") == "gold" and obj.get("released") is True:
+            if not str(obj.get("definition_ref")).startswith("metric-store://"):
+                error(f"{path}.definition_ref", "released gold requires a metric-store:// reference")
 
-    retention = doc.get("retention") if isinstance(doc.get("retention"), dict) else {}
-    clocks = ("query_history_days", "time_travel_days", "quarantine_days")
-    if retention and any(name not in retention for name in clocks):
-        errors.append("retention uses one clock for query history, time travel, and quarantine")
+    quality = doc["quality"]
+    text(quality, "quality", "playbook_ref")
+    sampling = quality.get("sampling")
+    if not isinstance(sampling, dict):
+        error("quality.sampling", "mapping required")
+    else:
+        integers(sampling, "quality.sampling", "max_rows")
+        text(sampling, "quality.sampling", "warehouse_class")
+        if sampling.get("payload") != "ids_only":
+            error("quality.sampling.payload", "ids_only required")
+    for path, check in rows("quality", "checks"):
+        text(check, path, "clause_id", "threshold", "baseline_window")
+        dimension = check.get("dimension")
+        if not isinstance(dimension, str) or dimension not in QUALITIES:
+            error(f"{path}.dimension", "one of the six quality dimensions required")
+        if check.get("action") not in ("quarantine", "fail_task", "page"):
+            error(f"{path}.action", "quarantine, fail_task or page required")
 
-    query_log = doc.get("query_log") if isinstance(doc.get("query_log"), dict) else {}
-    if query_log and query_log.get("preferred_source") != "access_history":
-        errors.append("query log preferred source is not access history")
-    if query_log and not query_log.get("change_window"):
-        errors.append("query log analysis has no change window")
+    integers(doc["retention"], "retention", "query_history_days", "time_travel_days", "quarantine_days")
+    text(doc["query_log"], "query_log", "change_window", "cadence")
+    if doc["query_log"].get("preferred_source") != "access_history":
+        error("query_log.preferred_source", "access_history required")
+    for path, reader in rows("reader_registry", "readers"):
+        text(reader, path, "caller", "caller_version", "metric_id", "surface")
+    text(doc["audit_log"], "audit_log", "destination")
+    text(doc["incident_index"], "incident_index", "ref")
 
-    readers = doc.get("reader_registry") if isinstance(doc.get("reader_registry"), dict) else {}
-    for reader in readers.get("readers") or []:
-        if not reader.get("metric_id") or not reader.get("caller_version"):
-            errors.append("reader registry row has no metric id or caller version")
-
-    routes = doc.get("alarm_routes") if isinstance(doc.get("alarm_routes"), dict) else {}
-    if routes and routes.get("payload") != "ids_only":
-        errors.append("alarm payload can include row values")
-    by_symptom = {route.get("symptom"): route for route in routes.get("routes") or []}
-    for symptom, expect in REQUIRED_ROUTES.items():
-        got = by_symptom.get(symptom)
-        if got is None:
-            errors.append(f"alarm route {symptom} is missing")
+    if doc["alarm_routes"].get("payload") != "ids_only":
+        error("alarm_routes.payload", "ids_only required")
+    symptoms = set()
+    for path, route in rows("alarm_routes", "routes"):
+        text(route, path, "symptom", "destination", "action")
+        symptom = route.get("symptom")
+        if not isinstance(symptom, str):
             continue
-        for field, value in expect.items():
-            if got.get(field) != value:
-                errors.append(f"alarm route {symptom} {field} is {got.get(field)!r}")
+        symptoms.add(symptom)
+        if route.get("destination") != "none":
+            text(route, path, "destination_ref")
+        for field, value in REQUIRED_ROUTES.get(symptom, {}).items():
+            if route.get(field) != value:
+                error(f"{path}.{field}", f"{symptom} requires {value}")
+    for symptom in sorted(REQUIRED_ROUTES.keys() - symptoms):
+        error("alarm_routes.routes", f"required route {symptom} is missing")
 
-    scaling = doc.get("scaling") if isinstance(doc.get("scaling"), dict) else {}
-    present = set(scaling.get("measurements") or [])
+    scaling = doc["scaling"]
+    if not isinstance(scaling.get("quota_is_promise"), bool):
+        error("scaling.quota_is_promise", "Boolean required")
+    if type(scaling.get("quota_credits_per_day")) not in (int, float):
+        error("scaling.quota_credits_per_day", "number required")
+    present = set(strings(scaling, "scaling", "measurements"))
     missing = MEASUREMENTS - present
-    if scaling and missing:
-        errors.append("scaling measurements omit " + ", ".join(sorted(missing)))
+    if missing:
+        error("scaling.measurements", "missing " + ", ".join(sorted(missing)))
     warehouses: dict[str, set[str]] = {}
-    for pool in scaling.get("pools") or []:
-        warehouses.setdefault(pool.get("warehouse"), set()).add(pool.get("workload_class"))
+    for path, pool in rows("scaling", "pools"):
+        text(pool, path, "warehouse", "workload_class")
+        integers(pool, path, "min", "max")
+        if isinstance(pool.get("warehouse"), str) and isinstance(pool.get("workload_class"), str):
+            warehouses.setdefault(pool["warehouse"], set()).add(pool["workload_class"])
     for warehouse, classes in warehouses.items():
         if "natural_language" in classes and "transform" in classes:
-            errors.append(f"{warehouse} runs natural language and transform together")
+            error("scaling.pools", f"{warehouse} runs natural language and transform together")
         if "quality" in classes and "transform" in classes:
-            errors.append(f"{warehouse} runs anomaly sampling and transform together")
+            error("scaling.pools", f"{warehouse} runs anomaly sampling and transform together")
 
     return errors
 
@@ -560,7 +618,7 @@ def slice_for_natural_language(doc: dict[str, Any]) -> dict[str, Any]:
     visible = [
         obj
         for obj in directory["objects"]
-        if obj.get("layer") == "gold" and obj.get("released")
+        if obj.get("layer") == "gold" and obj.get("released") is True
     ]
     return {
         "dialect": doc["identity"]["dialect"],

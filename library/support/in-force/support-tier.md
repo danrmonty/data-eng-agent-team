@@ -43,7 +43,7 @@ A complaint that a governed number is wrong uses `skills/route-seam.md`. The tie
 
 The support term list names Knowledge base and Knowledge base / wiki. Those bullets are recorded in `library/support/recognized/tiers.md`. They do not define a second glossary or a second metric store. Lookup opens this file. The knowledge base for this queue is the published runbooks plus the product records the research runbook may cite. A wiki is one implementation. The tool is a parameter. A sentence that contradicts an in-force note loses. The glossary and the metric store are `library/data-eng/in-force/metric-store.md`.
 
-Neither tier emits a governed metric value. A question that asks for a number gets the metric id, the surface, whether an access group matches, and the natural-language path. When the asker’s grain, window, and words match one glossary entry, the reply cites that metric id and the other ids it considered. When more than one entry still matches, the reply names the ids and does not choose. The procedure is `skills/bind-metric.md`. The natural-language path is `library/data-eng/in-force/natural-language-data-agent.md`.
+Neither tier emits a governed metric value. The owning tier keeps rejected candidate IDs only in the internal research record. A reply can name matching metric IDs only. No match means no metric ID. One match identifies the metric, surface, access status, and [natural-language path](../../data-eng/in-force/natural-language-data-agent.md). Multiple matches remain a choice for the asker. The procedure is [bind one metric](../../../skills/bind-metric.md).
 
 Neither tier holds incident command. A product playbook is not a support runbook. The file is `library/data-eng/in-force/reliability-engineer.md`.
 

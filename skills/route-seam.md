@@ -12,34 +12,39 @@ Data-product seats still load `skills/route-act.md` before a data-product act. A
 
 | Situation | Act | Writer | Scope note |
 | --- | --- | --- | --- |
-| A ticket asks for more than one of: a group change, a data space, a product change. | two records | T1 writes one record per ask. No fulfillment is recorded yet. | `library/in-force/fulfillment.md` |
+| A ticket contains multiple asks. | two records | T1 writes one record per ask before any fulfillment. Three asks need three records. | `library/in-force/fulfillment.md` |
 | T1’s runbook check fails. This is the first move of that ticket. | to T2 | T1 records the act. The administration supervisor assigns T2. | `library/support/in-force/support-tier.md` |
-| A published runbook’s checks pass. The runbook ends in one apply that fulfillment already allows. | fulfillment | The tier that owns the ticket records the runbook id. The administration supervisor records the fulfillment. The ticket worker executes. | `library/in-force/fulfillment.md` |
+| A published template passes all checks for one permitted apply. No more specific row applies. | fulfillment | The tier that owns the ticket records the runbook id. The ticket worker executes. The administration supervisor records the fulfillment. | `library/in-force/fulfillment.md` |
+| The published hygiene runbook verifies that the group has neither a commitment ID nor a workspace-only mark. | fulfillment | The ticket worker disables only that group. The administration supervisor records the runbook ID, group ID, and time. | `library/in-force/fulfillment.md` |
 | The request is one empty data space inside the recorded quota, under the data-space runbook. | fulfillment | The administration supervisor records the fulfillment with that runbook id. The ticket worker creates the space. | `library/data-eng/in-force/data-space.md` |
 | A leaver disables a principal, or a mover no longer matches a product group, under that runbook. | fulfillment | The tier records the runbook id. The administration supervisor records the fulfillment. The ticket worker removes the membership or disables the principal. | `library/in-force/fulfillment.md` |
 | A product decision, a playbook revoke, or a leaver needs one apply that fulfillment already allows. | provision request | The data-product Supervisor writes the provision request. | `library/in-force/provision-request.md` |
 | T2’s research does not close on a published runbook. The class is data defect, schema change, metric meaning, freshness, pipeline, consumer commitment, FinOps quota, or incident attachment. | handoff packet | The administration supervisor writes the handoff packet from T2’s record list. | `library/in-force/handoff-packet.md` |
 | The surface is halted and the incident-attachment runbook’s only check is that halt. | handoff packet | The administration supervisor writes the incident attachment. T1 may close that runbook without to T2. | `library/in-force/handoff-packet.md` |
-| A handoff packet has every required field, or a provision request names an apply that a published runbook allows. | accept the packet | The receiving supervisor records the act. | `library/in-force/handoff-packet.md` |
+| The packet has every required field and asks the correct organization to act. A provision request also meets the [provision rules](../library/in-force/provision-request.md). | accept the packet | The receiving supervisor records the act. | `library/in-force/handoff-packet.md` |
 | A handoff packet or a provision request is missing one required field. This is the first return of that packet. | return the packet once | The receiving supervisor records the act and names the field. | `library/in-force/handoff-packet.md` |
 | The same packet fails again, or the packet asks the wrong org to act. | refuse the packet | The receiving supervisor records the act. | `library/in-force/handoff-packet.md` |
 | The case is a break-glass extension, a workspace-only mismatch, a new runbook, a change to the acknowledgment target, or a ticket both supervisors have refused. | administration decision | The administration supervisor sends one packet to the administration owner. | `library/support/in-force/administration-decision.md` |
 | No published runbook covers the situation, and the situation is not already a handoff class. | runbook proposal | The administration supervisor writes the proposal. No fulfillment is recorded. | `library/support/in-force/unbuilt-runbook.md` |
 | Two ticket workers are assigned the same principal on the same group, or the same data space name. | void the apply | The tier that owns the ticket voids the second assignment. | `library/in-force/fulfillment.md` |
 
-When the data-space row matches, use that row. When the leaver row matches, use that row. Do not also record the general fulfillment row.
+## Membership requests
 
-A membership miss on a group that reads published data goes to T2. Use the first case that matches.
+First separate the asks. During a halt, use the incident attachment for an access request. Do not grant access. A hygiene action is a separate runbook, never a membership grant.
 
-The asker does not ask for a wider rule. The act is the research reply. T2 cites the failed clause: department, commitment, workspace-only mark, or halt. It is not a handoff packet and not a fulfillment.
+For a failed membership check, T1 records **to T2** once. T2 uses the first applicable case for each ask:
 
-The principal matches a different published group’s written rule. The act is fulfillment under that group’s membership runbook.
+1. **Wider access.** For a new reader class, wider row set, or wider column set, request a consumer commitment handoff. Do not grant access from the packet.
+2. **Workspace-only exception.** For a workspace-only mismatch, request an administration decision. A denial ends the request without a grant.
+3. **Incorrect membership record.** If the principal meets the named group's written rule, repeat that membership runbook. All other checks must pass.
+4. **Alternative group.** If a different published group covers the requested access and its rule matches, use that group's membership runbook.
+5. **No match.** Cite the failed clause in a research reply. Close without a fulfillment or a handoff packet.
 
-The principal matches the named group’s written rule and the group record disagrees. The act is fulfillment under that same membership runbook. The apply writes the membership the rule already allows.
+An incomplete check does not authorize an apply. Use the [fulfillment rules](../library/in-force/fulfillment.md) for every template.
 
-The asker asks for a new reader, a wider row set, or a wider column set. The act is the handoff row. The class is consumer commitment. It is not a fulfillment and not an administration decision.
+## Space and packet checks
 
-A space that would pass the recorded quota is to T2, then the handoff row. The class is FinOps quota. No space is created.
+If the space exceeds the recorded quota, T1 refers the request to T2. The handoff class is FinOps quota. No space is created.
 
 A provision request that asks for a table, a schema-registry apply, a catalog entry, a quota raise, or a new consumer commitment is the refuse row.
 
@@ -49,7 +54,9 @@ T1 does not write a handoff packet. A question that asks for a governed number i
 
 When the act is a handoff packet, load `skills/route-class.md` before the class is written. The class paragraphs are `library/in-force/handoff-packet.md`.
 
-The asker says that number is wrong. Use the first case that matches. Do not record a second act.
+## Number disputes
+
+Separate a challenge to the definition from a claim that the data contradicts it. Use the first matching case for each record. Do not record a second act for the same ask.
 
 A published record explains the surprise. The record is a different metric id, a different grain or window, a stale freshness stamp, a written definition whose rule is not the rule the asker stated, the row filter on the asker’s consumer commitment, a contract check that passed, a quarantine reason, the last failure of the lineage task, or a query-plane refusal record. The act is the research reply. It is not a handoff packet. The reply cites those record ids and states no value. T2 does not drain quarantine and does not retry the task.
 

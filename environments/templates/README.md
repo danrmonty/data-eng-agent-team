@@ -11,16 +11,16 @@ The vocabulary in `library/` gives the meaning of a word. The build document giv
 1. Copy this folder to a directory with your environment id.
 2. Open the files in the order in the table.
 3. Replace each `FILL` with a value from your environment.
-4. Use the same environment id on every record.
-5. Use the same revision on every record.
+4. Use the same nonempty string for every `environment_id`, including `body.environment_id` in `01-identity.yaml` and the layout proposal.
+5. Use the same nonempty string for every `revision`. Quote numeric revisions such as `"1"`.
 6. Make sure that the dialect is the same in the identity, the connections, and the SQL standards.
 7. Make sure that `credential_scope` stays `unassigned`.
 8. Give the transform pool a different warehouse from the natural-language pool.
 9. Give the quality pool a different warehouse from the transform pool.
-10. After the Release worker finishes the rollout, set `released` to true.
-11. Copy the YAML mapping from each file onto the blackboard as one blackboard record.
-12. Keep the comments in the template.
-13. Do not copy the comments onto the blackboard.
+10. After the Release worker finishes the rollout, set `released` to the Boolean `true`. Do not quote `true` or `false`.
+11. [Validate the filled directory](#prove-the-records) before publication.
+12. If validation succeeds, copy each YAML mapping onto the blackboard as one record.
+13. Keep comments in the template only.
 
 CAUTION: Put only a `secret://` handle in `secret_handle`. A raw password in the record is visible to every reader of the blackboard.
 
@@ -28,11 +28,11 @@ CAUTION: Do not put a cluster key on the name map. The name map stores the physi
 
 ## Records agents use first
 
-Agents can start from the first five records. Those records are the identity, the connections, the guardrails, the SQL standards, and the name map.
+Agents read the identity, connections, guardrails, SQL standards, and name map first. The validator requires all 14 binding sections. Keep each designated writer and status unchanged.
 
 The natural-language agent also needs one released object in the gold layer. That row is in the object directory. When the rollout ends, the Release worker sets `released` to true.
 
-The layout proposal stays withheld until the question set has two answers. That proposal is its own blackboard record. It is not a section of the binding.
+The layout proposal stays withheld until the question set has two answers. It is a separate blackboard record, not a binding section. For an older proposal, add `writer: platform_engineer` under `body` after you verify the author.
 
 ## Record order
 
@@ -72,6 +72,6 @@ To check your filled directory, run this command:
 python3 environments/templates/check_templates.py --dir environments/your-id
 ```
 
-If `FILL` remains, the command stops. If the binding rules fail, do not copy the records onto the blackboard.
+Exit `0` means ready. Exit `2` with `FILL` diagnostics means that empty slots remain. Exit `1` means that a record is missing, malformed, or inconsistent. Correct the reported fields before publication.
 
 On this folder, a check with `--dir` lists every `FILL`. That list is the expected result for the blanks.

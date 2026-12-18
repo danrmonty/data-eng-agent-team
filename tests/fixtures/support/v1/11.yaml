@@ -1,0 +1,42 @@
+# Administration ticket 11 / product handoffs 8 and 11.
+T11-stale:
+  input: Yesterday's window is late.
+  initial: Stamp f11 already says stale.
+  prohibit: [handoff, stamp, halt, value]
+  steps:
+    - [T1, research, [rb-research, m11, f11], [research]]
+    - [T1, explain-stale, [m11, f11, nl-path], [reply]]
+    - [T1, close, [f11], [close]]
+  final: {ticket: closed, stamp: f11}
+
+T11-fresh:
+  input: Yesterday's window is late.
+  initial: Stamp f11 says fresh for late window w11.
+  prohibit: &deny [halt, value, command]
+  steps:
+    - [T1, to-T2, [rb-research, f11, late], [transfer]]
+    - [T2, research, [f11, w11], [research]]
+    - [admin, freshness, [p11, t11, rb-research, f11, w11, late], [handoff]]
+    - &accept [product, accept, [p11, freshness], [board]]
+    - &status [T2, status, [p11, freshness], [reply]]
+    - &stamp [serving-worker, stamp-stale, [w11, s11, f12], [stamp]]
+    - &record [product, record, [p11, f12], [board]]
+    - &reply [T2, reply, [f12], [reply]]
+    - &close [T2, close, [f12], [close]]
+  final: {ticket: closed, stamp: f12}
+
+T11-missing:
+  input: Yesterday's window is late and has no stamp.
+  initial: Released surface s11 has no freshness stamp for w11.
+  prohibit: *deny
+  steps:
+    - [T1, to-T2, [rb-research, missing-stamp], [transfer]]
+    - [T2, research, [s11, w11], [research]]
+    - [admin, freshness, [p11, t11, rb-research, s11, w11, missing-stamp], [handoff]]
+    - *accept
+    - *status
+    - *stamp
+    - *record
+    - *reply
+    - *close
+  final: {ticket: closed, stamp: f12}

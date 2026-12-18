@@ -19,6 +19,7 @@ Source: ITIL incident management.
 
 id: oc-severity-levels
 status: recognized
+redirect: escalation-path
 source_terms:
   - "Severity levels (SEV1, SEV2, SEV3, SEV4)"
 
@@ -30,6 +31,7 @@ Source: the support term list. The definition is the escalation-path note.
 
 id: oc-incident-commander
 status: recognized
+redirect: incident-commander
 source_terms:
   - "Incident commander"
 

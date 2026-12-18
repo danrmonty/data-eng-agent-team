@@ -97,6 +97,7 @@ Source: On-call training practice.
 
 id: oc-auto-remediation
 status: recognized
+redirect: remediation-worker
 source_terms:
   - "Auto-remediation"
 

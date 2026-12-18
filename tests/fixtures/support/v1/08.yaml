@@ -1,0 +1,161 @@
+# Administration ticket 8 / product handoff 8. T10-passed also follows this path.
+T08-metric:
+  input: I expected gross sales.
+  initial: The query answer quotes net sales m8. Gross sales is m9.
+  prohibit: &local [handoff, value, quarantine.drain, task.retry]
+  steps:
+    - [T1, research, [rb-research, m8, m9], [research]]
+    - [T1, explain-metric, [m8, m9, nl-path], [reply]]
+    - &close [T1, close, [m8], [close]]
+  final: &done {ticket: closed, surface: unchanged}
+
+T08-stale:
+  input: The daily store figure for yesterday looks wrong.
+  initial: The answer quotes m8 at store grain for yesterday. Stamp f8 already says stale.
+  prohibit: *local
+  steps:
+    - [T1, research, [rb-research, m8, f8], [research]]
+    - [T1, explain-stale, [m8, f8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-grain:
+  input: I expected store totals.
+  initial: Definition def8 of m8 specifies department grain.
+  prohibit: *local
+  steps:
+    - &read [T1, research, [rb-research, m8, def8], [research]]
+    - [T1, explain-grain, [m8, def8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-window:
+  input: I expected this week.
+  initial: Definition def8 of m8 specifies a calendar month.
+  prohibit: *local
+  steps:
+    - *read
+    - [T1, explain-window, [m8, def8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-definition:
+  input: I assumed returns counted as sales.
+  initial: Definition def8 of m8 excludes returns. No request to change it.
+  prohibit: *local
+  steps:
+    - *read
+    - [T1, explain-rule, [m8, def8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-filter:
+  input: Why do I see only local rows?
+  initial: Commitment c8 filters m8 to this region.
+  prohibit: *local
+  steps:
+    - &filter [T1, research, [rb-research, m8, c8], [research]]
+    - &explain [T1, explain-filter, [m8, c8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-wider:
+  input: Why only local rows? Give me all regions too.
+  initial: c8 filters m8. The owner will decline widening.
+  prohibit: [value, membership.add, provision]
+  steps:
+    - [T1, split, [t8, a8, b8], [dispute-record, access-record]]
+    - *filter
+    - *explain
+    - [T1, close, [a8], [close]]
+    - [T1, to-T2, [b8, rb-member, c8], [transfer]]
+    - [T2, research, [b8, c8], [research]]
+    - [admin, consumer-commitment, [p8, b8, rb-member, c8, row-filter], [handoff]]
+    - [product, accept, [p8, consumer-commitment], [board]]
+    - [T2, status, [p8, consumer-commitment], [reply]]
+    - [product, request-gate, [p8], [gate]]
+    - [product-owner, decline, [p8, d8], [decision]]
+    - [product, record, [p8, d8], [board]]
+    - [T2, reply, [b8, d8], [reply]]
+    - [T2, close, [b8], [close]]
+  final: {dispute: closed, access: closed, commitment: c8}
+
+T08-quarantine:
+  input: Why are records missing?
+  initial: Quarantine reason q8 accounts for the gap in m8.
+  prohibit: *local
+  steps:
+    - [T1, research, [rb-research, m8, q8], [research]]
+    - [T1, explain-quarantine, [m8, q8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-lineage:
+  input: Why is the result incomplete?
+  initial: Lineage l8 links m8 to the failed task in failure f8.
+  prohibit: *local
+  steps:
+    - [T1, research, [rb-research, m8, l8, f8], [research]]
+    - [T1, explain-failure, [m8, l8, f8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-refusal:
+  input: Why did the query return no result?
+  initial: Query refusal r8 explains the missing answer for m8.
+  prohibit: *local
+  steps:
+    - [T1, research, [rb-research, m8, r8], [research]]
+    - [T1, explain-refusal, [m8, r8, nl-path], [reply]]
+    - *close
+  final: *done
+
+T08-ask:
+  input: That number is wrong.
+  initial: No metric ID supplied. Awaiting the asker's response.
+  prohibit: [handoff, value, close]
+  steps:
+    - &ask [T1, ask-once, [metric-id, grain, window, freshness], [reply]]
+  final: {ticket: awaiting-answer}
+
+T08-one:
+  input: That weekly net sales figure is wrong.
+  initial: No answer shape after one ask. Only m8 matches; m9 is monthly.
+  prohibit: *local
+  steps:
+    - *ask
+    - &fail [T1, to-T2, [rb-research, no-shape], [transfer]]
+    - &glossary [T2, research, [rb-research, glossary1, m8, m9], [research]]
+    - [T2, reply-match, [m8, s8, g8, nl-path], [reply]]
+    - [T2, close, [m8], [close]]
+  final: {ticket: closed, selected: m8, rejected-internal: m9}
+
+T08-many:
+  input: That weekly sales figure is wrong.
+  initial: No answer shape after one ask. Both m8 and m9 match.
+  prohibit: [handoff, value, select]
+  steps:
+    - *ask
+    - *fail
+    - *glossary
+    - [T2, reply-ambiguous, [m8, m9, nl-path], [reply]]
+    - [T2, close, [m8, m9], [close]]
+  final: {ticket: closed, selected: none}
+
+T08-zero:
+  input: That projected returns figure is wrong.
+  initial: No answer shape after one ask. Neither source matches.
+  prohibit: [value, select, replay]
+  steps:
+    - *ask
+    - *fail
+    - [T2, research-empty, [glossary1, definitions1], [research]]
+    - [admin, metric-meaning, [p8, t8, rb-research, glossary1, definitions1, no-match], [handoff]]
+    - [product, accept, [p8, metric-meaning], [board]]
+    - [T2, status, [p8, metric-meaning], [reply]]
+    - [metric-steward, request-gate, [p8], [gate]]
+    - [product-owner, decide, [p8, d8], [decision]]
+    - [product, record, [p8, d8], [board]]
+    - [T2, reply, [d8], [reply]]
+    - [T2, close, [d8], [close]]
+  final: {ticket: closed, selected: none, decision: d8}

@@ -1,0 +1,30 @@
+# Administration ticket 6 / product handoff 6. Zero matches: T07-zero.
+T06-one:
+  input: Which metric shows net sales by store this week?
+  initial: m6 matches. m7 uses a different grain. g6 matches the reader on surface s6.
+  prohibit: [value, handoff, membership.add]
+  steps:
+    - [T1, research, [rb-research, glossary1, m6, m7], [research]]
+    - [T1, reply-match, [m6, s6, g6, nl-path], [reply]]
+    - [T1, close, [m6], [close]]
+  final: {ticket: closed, selected: m6, rejected-internal: m7}
+
+T06-no-access:
+  input: Which metric shows net sales by store this week?
+  initial: Only m6 matches. No access group matches the reader on s6.
+  prohibit: [value, handoff, membership.add]
+  steps:
+    - [T1, research, [rb-research, glossary1, m6], [research]]
+    - [T1, reply-no-access, [m6, s6, no-group, nl-path], [reply]]
+    - [T1, close, [m6], [close]]
+  final: {ticket: closed, selected: m6, membership: unchanged}
+
+T06-many:
+  input: Which metric shows sales by store this week?
+  initial: Both m6 and m7 match. m8 does not.
+  prohibit: [value, select, handoff]
+  steps:
+    - [T1, research, [rb-research, glossary1, m6, m7, m8], [research]]
+    - [T1, reply-ambiguous, [m6, m7, nl-path], [reply]]
+    - [T1, close, [m6, m7], [close]]
+  final: {ticket: closed, selected: none}

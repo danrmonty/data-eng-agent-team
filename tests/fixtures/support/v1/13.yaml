@@ -1,0 +1,36 @@
+# Administration ticket 13 / product handoff 13.
+T13-leaver:
+  input: Disable the departing analyst.
+  initial: Leaver record l13 names enabled principal u13.
+  prohibit: [handoff, gate, provision, group.disable]
+  steps:
+    - &check [T1, check, [rb-leaver, l13, u13], []]
+    - &disable [ticket-worker, disable-principal, [rb-leaver, u13], [principal.disable]]
+    - [admin, fulfill, [rb-leaver, u13, 10:13Z], [fulfillment]]
+    - [T1, reply, [u13, 10:13Z], [reply]]
+    - [T1, close, [l13], [close]]
+  final: {ticket: closed, u13: disabled}
+
+T13-mover:
+  input: Remove the transferred analyst from sales.
+  initial: Mover record mv13 shows u13 no longer matches g13.
+  prohibit: [principal.disable, group.disable, membership.add, handoff]
+  steps:
+    - [T1, check, [rb-mover, mv13, g13], []]
+    - [ticket-worker, remove, [rb-mover, g13, u13], [membership.remove]]
+    - [admin, fulfill, [rb-mover, g13, 10:14Z], [fulfillment]]
+    - [T1, reply, [g13, 10:14Z], [reply]]
+    - [T1, close, [mv13], [close]]
+  final: {ticket: closed, u13: enabled, g13: removed}
+
+T13-provision:
+  input: Process product leaver record l13.
+  initial: No asker ticket. Principal u13 is enabled.
+  prohibit: [reply, close, handoff, gate]
+  steps:
+    - [product, provision, [pr13, l13, u13], [provision]]
+    - [admin, accept, [pr13], [accept]]
+    - *check
+    - *disable
+    - [admin, fulfill, [pr13, rb-leaver, u13, 10:15Z], [fulfillment]]
+  final: {ticket: absent, u13: disabled, request: fulfilled}

@@ -84,6 +84,7 @@ Source: Chat products used as incident bridges.
 
 id: oc-status-page
 status: recognized
+redirect: gold-promotion
 source_terms:
   - "Status page"
 

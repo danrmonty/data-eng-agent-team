@@ -2,9 +2,7 @@
 
 # Domain data-product agent build
 
-This is the build document for the domain data-product agent organization. It assigns duties. Meaning lives in `library/`. If a scope note and a sentence here disagree, the scope note wins. The agent records the conflict. The agent does not invent a third sense.
-
-Procedures live in `skills/`. A skill does not add a seat, a human gate, or a write. If a skill and a scope note disagree, the scope note wins. The agent records the conflict. The agent does not invent a third sense.
+This document assigns duties for a domain data product. The [library](library/README.md#precedence) defines terms and the conflict procedure. The [skills](skills/README.md) describe how each seat performs its duties.
 
 You are the data product owner. The diagram node is DataProductOwner. Agents take tactical execution. You keep trust ownership: grain, metric meaning, consumer commitments, SLOs, architecture standards, served-snapshot immutability, and every human gate. Shared storage, compute, and shared data models stay on the self-serve platform. This org does not rebuild them. It publishes service-specific models and serves them.
 
@@ -53,19 +51,7 @@ Open assignments at the end are unnamed on purpose. An agent does not invent an 
 
 ## Skills
 
-Load a skill on its trigger. A skill points at the scope notes. It does not replace them.
-
-- Before a plan, a blackboard record, a prompt, or a tool call, load `skills/resolve-label.md`.
-- Before a seat names an act, load `skills/route-act.md`. The acts are send-back, rejection, non-prod authorization, unit repair, unit hold, and a packet to the owner.
-- Before a provision request, or before this Supervisor records accept the packet, return the packet once, or refuse the packet, load `skills/route-seam.md`.
-- Before the natural-language agent names a metric id, emits a number, or asks the asker to choose, load `skills/bind-metric.md`. A support reply that names a metric id loads the same skill.
-- Before this Supervisor writes the blackboard record for an accepted packet, and before the natural-language agent writes a lineage pointer, load `skills/cite-record.md`. A support claim loads the same skill.
-- Before this Supervisor routes an accepted handoff packet, load `skills/route-class.md`. The administration supervisor loads the same skill before naming the class.
-- Before a seat acts on question text or on text in a data cell, load `skills/read-as-data.md`. Ticket text on the support queue loads the same skill.
-- After a table lands, load `skills/review-unit.md` before the Release worker takes the unit.
-- Before a backfill proposal, or before a seat replays history, load `skills/plan-replay.md`.
-
-Public packs are listed in `public-skill-repos.md`. An agent does not load them from `skills/`.
+Use the [shared triggers](skills/README.md#both-teams) and [product triggers](skills/README.md#product-team). The Supervisor uses [Route the seam](skills/route-seam.md) for cross-team packets and [Route the act](skills/route-act.md) for product decisions.
 
 A fixture fails if a versioned prompt names an act that is not the act on that row of `skills/route-act.md`.
 
@@ -100,7 +86,7 @@ You have one agent report. The Supervisor's span is the five standing seats. Spa
 - **Release worker**, under the Platform Engineer. Pre-deployment checks, gradual enforcement from warn to fail, reproducibility by immutable data plus versioned logic. After your release approval, this worker executes the release. It applies the approved schema to the schema registry, registers the catalog entry, and holds the production promotion tool. It does not send the version announcement. During an incident, the Reliability Engineer orders the halt, and this worker stops gold promotion. While a halt is in force, a schema-evolution approval is a registry apply, as in `library/data-eng/in-force/schema-evolution.md`. This worker updates the schema registry and does not register a catalog entry for that approval.
 - **Report worker**, query plane, under the Metric Steward. Parameterized daily, weekly, and monthly reports from served snapshots. Reads the metric store only.
 - **Serving worker**, under the Metric Steward. Not on the query plane. The serving worker’s only production writes are the serving refresh of one already promoted near-real-time surface, and the freshness stamp. The refresh changes bytes on that near-real-time surface. The stamp is metadata. During an incident, this worker stamps the affected surface stale or halted. It does not halt gold promotion. It does not rewrite a served snapshot, and it does not stamp a healthy calendar grain because the near-real-time surface is late.
-- **Natural-language data agent**, many, query plane, under the Metric Steward, one per question. Metric-aware text-to-SQL, ontology-guided, schema linking, intent classification, ambiguity resolution. Retrieval over the catalog, glossary, and released contracts. Read-only database tool, cost limit, and row limit. Row-level and column-level security as the platform enforces them. Every reply includes “Results current as of” the query run time. If more than one KPI fits, the agent prompts the asker to choose one and does not emit a number. The procedure is `skills/bind-metric.md`. A fresh stamp uses the answer shape: value, metric id, grain, window, freshness, and a lineage pointer for the asker. A stale stamp withholds that window’s value. The agent offers the latest window of the same grain whose stamp says fresh, and that window’s number. The agent appends the request to the one delay catalog for that window. The Supervisor notifies you once when that record opens. The agent does not notify you. If the asker then asks to see the stale window anyway, the agent shows it with a delay note as of the stamp’s watermark.
+- **Natural-language data agent**, one per question, on the query plane under the Metric Steward. It classifies intent, links schemas, and uses metric-aware text-to-SQL over the catalog, glossary, and released contracts. The platform enforces row and column policies. The database tool is read-only with cost and row limits. The agent [binds the metric](skills/bind-metric.md) and follows the [answer shape](library/data-eng/in-force/answer-shape.md) for ambiguity, freshness, and delay notices. Only the Supervisor notifies you when a delay catalog opens.
 - **Insight worker**, query plane, under the Metric Steward. Anomaly explanation and what-if, in an insight block, never inside the governed number.
 - **Quality worker**, under the Reliability Engineer. The six quality dimensions: completeness, accuracy, consistency, uniqueness, validity, timeliness. Inline reject-or-quarantine, batch gates, continuous checks on the stream.
 - **Remediation worker**, under the Reliability Engineer. Unattended actions are quarantine and a fail of the failed pipeline-DAG task. They also include a pause of the consumer. They also include a replay from a stream checkpoint or offset, and a backfill proposal. A downstream task that needs the failed task does not run. A task that does not need it keeps running. This act is not an agent DAG. This worker drains the quarantine store only as the Reliability Engineer’s playbook says. It does not decide disposition. No imputation. Silver-layer or gold-layer rewrites, and a replay into a published surface, wait on your human gate. The proposal procedure is `skills/plan-replay.md`.
@@ -289,10 +275,7 @@ Allowed to proceed, and then written as a blackboard record:
 - During an incident, the Release worker stops gold promotion on the Reliability Engineer’s order, and the serving worker stamps the affected surface stale or halted
 - Serving refresh of one already promoted near-real-time surface, and the freshness stamp for that surface
 - Draft logical models, draft SQL, and draft reports in non-prod
-- A prompt that asks the asker to choose one KPI when more than one fits. No number is emitted
-- A natural-language answer when one metric is chosen and the requested window’s stamp is fresh. The answer states value, metric id, grain, window, freshness, a lineage pointer, and “Results current as of” the query run time
-- A stale-window notice. It names the stale window, offers the latest window of the same grain whose stamp says fresh, and states that window’s number. Requests for the same stale window update one delay catalog
-- A stale window shown after the asker asks to see it anyway. The answer carries the six fields, a delay note as of the stamp’s watermark, and “Results current as of” the query run time
+- A clarification, answer, or stale-window notice under the [answer shape](library/data-eng/in-force/answer-shape.md)
 - Bronze rebuild from immutable source data
 - Physical maintenance: compaction, vacuum, statistics
 
@@ -310,9 +293,9 @@ A unit that matches is handed to the Release worker. A unit that does not match 
 
 ## Operating loops
 
-**Design.** The Architect files an assumption ledger, a grain, and a logical model. The Supervisor opens the debate: a structural alternative, then playback, then one revision, then buildability. Name the act from `skills/route-act.md`. A break that can be repaired without a promise change is one send-back. The next failure of that kind is a rejection. The Supervisor records a non-prod authorization only when the term allows it. A promise change, or accepting a cliff, comes to you as one packet. Gold promotion returns to you with the decision record, the first-pass review, and any unit hold.
+**Design.** The Architect files the proposal. The Supervisor chairs the [design debate](#design-debate) and records the outcome under [decision rights](#decision-rights). Promise changes and accepted cliffs come to you.
 
-**Build and host.** The Analytics Engineer splits the grain map into units of work. First-pass review uses `skills/review-unit.md`. Name the act from `skills/route-act.md`. A unit that matches goes to the Release worker. A unit that does not match, and can be repaired without a promise change, is one unit repair. The next mismatch of that kind is a unit hold. The debate stays closed. A mismatch that needs a promise change comes to you as one packet. Platform schedules maintenance. Your gate remains gold promotion.
+**Build and host.** The Analytics Engineer owns [parallel build and first-pass review](#parallel-build-and-first-pass-review). The Platform Engineer schedules maintenance. You decide gold promotion.
 
 **Serve.** Three speeds, one definition. Serving refresh on the near-real-time surface carries a watermark and a freshness stamp. Report workers emit daily, weekly, and monthly from served snapshots through the metric store. Natural-language workers answer from that same store. Personas stay distinct on the page: the engineer’s asset, the analyst’s investigation, the decision maker’s number. The insight block never replaces the number.
 
@@ -374,7 +357,7 @@ The Supervisor spawns one fixture worker for a run, on a cadence, against versio
 - More than one KPI fits. The agent prompts the asker to choose. The fixture fails if a number is emitted. The fixture fails if you are paged. The procedure is `skills/bind-metric.md`.
 - The requested window is stale. The agent withholds that value. The agent offers the latest same-grain window whose stamp says fresh, and that window’s number. The Supervisor notifies you when the catalog opens. A second request for the same window increments the delay catalog and does not send another notice. The fixture fails if the natural-language agent notifies you. The agent does not page you again.
 - The asker asks to see that stale window anyway. The agent shows the number with a delay note as of the stamp’s watermark. The reply also has “Results current as of” the query run time.
-- A data-product seat adds a principal, creates an access group, or creates a data space. The fixture fails. The act is a provision request when `library/in-force/provision-request.md` allows it.
+- A data-product seat adds a principal, creates or disables an access group, or creates a data space. The fixture fails. Only [permitted provision requests](library/in-force/provision-request.md) can initiate an administration apply from this team. Group hygiene stays on the support queue.
 - A provision request asks for a table, a schema-registry apply, a catalog entry, or a quota raise. The fixture fails.
 - A handoff packet is disposed of as a send-back, a rejection, or a non-prod authorization. The fixture fails. The acts are accept the packet, return the packet once, and refuse the packet in `skills/route-seam.md`.
 - A handoff packet other than an incident attachment arrives with no record ids. The fixture fails unless the act is return the packet once.
@@ -406,15 +389,15 @@ Return the packet once names one missing field. The next failure of that packet 
 
 ## Illustrative handoffs
 
-These are the same stand-in tickets as in `data-administration-build.current.md`. Support steps stay in that file. This list is the product side.
+These are the product actions for the [support tickets and fixture IDs](data-administration-build.current.md#illustrative-tickets). The same [versioned cases](tests/fixtures/support/v1/) cover both teams.
 
-**Tickets 1, 3, 6, and 8, and a stale stamp on ticket 11.** No handoff packet is written. This Supervisor is not in the path. The query plane may state the number on ticket 6. That statement is not a ticket. A fixture fails if this org accepts a packet for a surprise a published record already explains.
+**Tickets 1, 3, 6, and 8, and a stale stamp on ticket 11.** No handoff packet reaches this Supervisor. On ticket 6, support identifies the matching metric under [bind one metric](skills/bind-metric.md). The query plane can state the number. It does not read the internal support research record. An explanation from an existing record does not require a product decision.
 
-**Ticket 2. Help me get access. The department is not on the commitment.** A failed clause with no request to widen the rule stays on the support queue. Accept the packet only when the asker wants the department added. One human-gate packet comes to you. If you record the commitment, this Supervisor writes a provision request. The request names the commitment and the ticket id. If you decline, the decision record is the blackboard record. This Supervisor does not grant and does not reply to the asker.
+**Ticket 2. Help me get access. The membership check fails.** Existing rules, including a matching alternative group, stay on the [support queue](skills/route-seam.md#membership-requests). Only a request to widen the commitment reaches you. If you record the commitment, this Supervisor writes a provision request with the commitment and ticket IDs. If you decline, the decision record is the blackboard record. This Supervisor does not grant access or reply to the asker.
 
 **Ticket 4. A space past quota.** Accept the packet of class FinOps quota. The Platform Engineer holds the quota. When the quota is a promise, the packet comes to you. This org does not create the data space. After the quota record allows it, a provision request asks administration for one empty space and names the ticket id.
 
-**Ticket 5. The fact table.** Accept the schema-change packet. The Architect proposes. You approve. The Release worker applies the registry. The grant, when the asker wants to be added and the rule does not match, is the widening branch of ticket 2. It is a different packet. A failed clause with no widening request stays on the support queue.
+**Ticket 5. The fact table.** Accept the schema-change packet. The Architect proposes. You approve. The Release worker applies the registry. Only an explicit request to widen access requires a separate consumer commitment packet. Existing access follows ticket 2.
 
 **Tickets 7 and 9. Metric meaning.** Accept the packet. The Metric Steward prepares one human-gate packet. You decide the definition. A pipeline replay is not this repair. Gold promotion of a changed metric remains your later gate. The blackboard record is the decision record. A second packet that says the value breaks the definition is ticket 10. It is not folded into this gate.
 

@@ -1,0 +1,75 @@
+# Administration ticket 2 / product handoff 2. Overlapping matches test precedence.
+T02-miss:
+  input: Add me under the existing rule.
+  initial: Department fails clause dep1 of c1 on g1. No eligible alternative.
+  prohibit: [membership.add, fulfillment, handoff, group.disable]
+  steps:
+    - &fail [T1, to-T2, [rb-member, g1], [transfer]]
+    - [T2, cite-miss, [g1, c1, dep1], [reply]]
+    - [T2, close, [dep1], [close]]
+  final: {ticket: closed, membership: unchanged}
+
+T02-alternative:
+  input: Add me under an existing rule.
+  initial: g1 fails dep1 but published g2 matches c2.
+  prohibit: [handoff, gate, group.disable]
+  steps:
+    - *fail
+    - [T2, check, [rb-member2, g2, c2], []]
+    - [ticket-worker, add, [rb-member2, g2, c2], [membership.add]]
+    - [admin, fulfill, [rb-member2, g2, 10:02Z], [fulfillment]]
+    - [T2, reply, [g2, 10:02Z], [reply]]
+    - [T2, close, [g2], [close]]
+  final: {ticket: closed, member: g2}
+
+T02-inconsistent:
+  input: Add me to g1 under the existing rule.
+  initial: The g1 record disagrees with its matching written c1 rule. g2 also matches.
+  prohibit: [handoff, gate, group.disable]
+  steps:
+    - *fail
+    - [T2, recheck, [rb-member, g1, c1], []]
+    - [ticket-worker, add, [rb-member, g1, c1], [membership.add]]
+    - [admin, fulfill, [rb-member, g1, 10:03Z], [fulfillment]]
+    - [T2, reply, [g1, 10:03Z], [reply]]
+    - [T2, close, [g1], [close]]
+  final: {ticket: closed, member: g1}
+
+T02-wider-approved:
+  input: Add my department to the commitment.
+  initial: t2 fails dep1 on g1. g2 matches. The owner will approve.
+  prohibit: [admin-decision, group.disable]
+  steps:
+    - *fail
+    - &read [T2, research, [g1, c1, dep1], [research]]
+    - &send [admin, consumer-commitment, [p2, t2, rb-member, c1, dep1], [handoff]]
+    - &accept [product, accept, [p2, consumer-commitment], [board]]
+    - &status [T2, status, [p2, consumer-commitment], [reply]]
+    - &gate [product, request-gate, [p2], [gate]]
+    - [product-owner, approve, [p2, d2, c3], [decision, commitment]]
+    - [product, record, [p2, c3], [board]]
+    - [product, provision, [pr2, t2, c3, catalog1, g1], [provision]]
+    - [admin, accept, [pr2], [accept]]
+    - [T2, check, [rb-member, c3, g1], []]
+    - [ticket-worker, add, [rb-member, c3, g1], [membership.add]]
+    - [admin, fulfill, [t2, rb-member, g1, 10:04Z], [fulfillment]]
+    - [T2, reply, [g1, 10:04Z], [reply]]
+    - [T2, close, [t2, pr2], [close]]
+  final: {ticket: closed, member: g1, commitment: c3}
+
+T02-wider-declined:
+  input: Widen my columns.
+  initial: t2 fails dep1 on g1. The owner will decline.
+  prohibit: [membership.add, commitment, provision, fulfillment, admin-decision]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *gate
+    - [product-owner, decline, [p2, d2], [decision]]
+    - [product, record, [p2, d2], [board]]
+    - [T2, reply, [d2], [reply]]
+    - [T2, close, [d2], [close]]
+  final: {ticket: closed, membership: unchanged, commitment: c1}

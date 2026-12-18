@@ -6,6 +6,7 @@ Recognized tier words. They do not create a seat. T1 and T2 are the in-force sup
 
 id: oc-tier-0-self-service
 status: recognized
+redirect: query-plane
 source_terms:
   - "Tier 0 (self-service)"
 
@@ -17,6 +18,7 @@ Source: the support term list. The definition is the query-plane note.
 
 id: oc-tier-3-engineering-expert
 status: recognized
+redirect: handoff-packet
 source_terms:
   - "Tier 3 (T3 / engineering / expert)"
 
@@ -41,6 +43,7 @@ Source: Service-desk metrics.
 
 id: oc-knowledge-base
 status: recognized
+redirect: support-tier
 source_terms:
   - "Knowledge base"
 
@@ -52,6 +55,7 @@ Source: the support term list. The definition is the support-tier note.
 
 id: oc-knowledge-base-wiki
 status: recognized
+redirect: support-tier
 source_terms:
   - "Knowledge base / wiki"
 
@@ -63,6 +67,7 @@ Source: the support term list. The definition is the support-tier note.
 
 id: oc-single-point-of-contact
 status: recognized
+redirect: star-topology
 source_terms:
   - "Single point of contact"
 

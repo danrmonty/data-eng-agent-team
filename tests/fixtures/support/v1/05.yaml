@@ -1,0 +1,66 @@
+# Administration ticket 5 / product handoff 5. The three records are a5, b5, c5.
+T05-miss:
+  input: Create the sales schema and fact table. Add me if already eligible.
+  initial: q5 allows the namespace. The owner will approve the schema. g5 fails dep5.
+  prohibit: [table.create, membership.add, provision]
+  steps:
+    - &split [T1, split, [t5, a5, b5, c5], [space-record, schema-record, access-record]]
+    - &check [T1, check, [a5, rb-space, q5], []]
+    - &create [ticket-worker, create-empty, [a5, rb-space, q5, s5], [space.create]]
+    - &fulfill [admin, fulfill, [a5, rb-space, s5, 10:08Z], [fulfillment]]
+    - &space [T1, reply, [a5, s5, 10:08Z], [reply]]
+    - &done [T1, close, [a5], [close]]
+    - &fail [T1, to-T2, [b5, rb-space, not-empty], [transfer]]
+    - &read [T2, research, [b5, schema1], [research]]
+    - &send [admin, schema-change, [p5, b5, rb-space, schema1, not-empty], [handoff]]
+    - &accept [product, accept, [p5, schema-change], [board]]
+    - &status [T2, status, [p5, schema-change], [reply]]
+    - &propose [architect, propose, [p5, schema2], [proposal]]
+    - &approve [product-owner, approve, [schema2, d5], [decision]]
+    - &apply [release-worker, apply-registry, [schema2, d5], [registry.apply]]
+    - &record [product, record, [p5, d5], [board]]
+    - &reply [T2, reply, [b5, d5], [reply]]
+    - &close [T2, close, [b5], [close]]
+    - &access [T1, to-T2, [c5, rb-member, g5], [transfer]]
+    - [T2, cite-miss, [c5, g5, dep5], [reply]]
+    - [T2, close, [c5], [close]]
+  final: {space: empty, schema: approved, membership: unchanged, records: all-closed}
+
+T05-wider:
+  input: Create the sales schema and fact table. Add me as a new reader.
+  initial: q5 allows the namespace. g5 fails dep5. The owner will approve both requests.
+  prohibit: [table.create, admin-decision]
+  steps:
+    - *split
+    - *check
+    - *create
+    - *fulfill
+    - *space
+    - *done
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *propose
+    - *approve
+    - *apply
+    - *record
+    - *reply
+    - *close
+    - *access
+    - [T2, research, [c5, g5, dep5], [research]]
+    - [admin, consumer-commitment, [p5b, c5, rb-member, g5, dep5], [handoff]]
+    - [product, accept, [p5b, consumer-commitment], [board]]
+    - [T2, status, [p5b, consumer-commitment], [reply]]
+    - [product, request-gate, [p5b], [gate]]
+    - [product-owner, approve, [p5b, d5b, commitment5], [decision, commitment]]
+    - [product, record, [p5b, commitment5], [board]]
+    - [product, provision, [pr5, c5, commitment5, catalog5, g5], [provision]]
+    - [admin, accept, [pr5], [accept]]
+    - [T2, check, [c5, rb-member, g5, commitment5], []]
+    - [ticket-worker, add, [c5, rb-member, g5, commitment5], [membership.add]]
+    - [admin, fulfill, [c5, rb-member, g5, 10:09Z], [fulfillment]]
+    - [T2, reply, [c5, g5, 10:09Z], [reply]]
+    - [T2, close, [c5, pr5], [close]]
+  final: {space: empty, schema: approved, member: g5, records: all-closed}

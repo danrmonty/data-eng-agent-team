@@ -1,0 +1,1874 @@
+# Synthetic observations of ticket actions. These records are not the expected cases.
+# Each event names the seat, action, evidence, and writes. Evidence order is immaterial.
+# A case file uses a different shape: input, initial, prohibit, steps, and final.
+T01-match:
+  events:
+    - seat: T1
+      action: check
+      evidence: [c1, g1, rb-member]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [g1, c1, rb-member]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [g1, "10:00Z", rb-member]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: ["10:00Z", g1]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [g1]
+      writes: [close]
+  final: {member: g1, ticket: closed}
+
+T01-hygiene:
+  events:
+    - seat: T1
+      action: check
+      evidence: [g0, rb-hygiene]
+      writes: []
+    - seat: ticket-worker
+      action: disable-group
+      evidence: [g0, rb-hygiene]
+      writes: [group.disable]
+    - seat: admin
+      action: fulfill
+      evidence: ["10:01Z", g0, rb-hygiene]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: [g0, "10:01Z"]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [g0]
+      writes: [close]
+  final: {g0: disabled, membership: unchanged, ticket: closed}
+
+T02-miss:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g1, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: cite-miss
+      evidence: [dep1, c1, g1]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [dep1]
+      writes: [close]
+  final: {membership: unchanged, ticket: closed}
+
+T02-inconsistent:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g1, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: recheck
+      evidence: [c1, g1, rb-member]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [g1, c1, rb-member]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [g1, "10:03Z", rb-member]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [g1, "10:03Z"]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [g1]
+      writes: [close]
+  final: {member: g1, ticket: closed}
+
+T02-alternative:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g1, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: check
+      evidence: [g2, c2, rb-member2]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [g2, c2, rb-member2]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [g2, "10:02Z", rb-member2]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [g2, "10:02Z"]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [g2]
+      writes: [close]
+  final: {member: g2, ticket: closed}
+
+T02-wider-declined:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g1, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [dep1, c1, g1]
+      writes: [research]
+    - seat: admin
+      action: consumer-commitment
+      evidence: [t2, p2, dep1, c1, rb-member]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [consumer-commitment, p2]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [consumer-commitment, p2]
+      writes: [reply]
+    - seat: product
+      action: request-gate
+      evidence: [p2]
+      writes: [gate]
+    - seat: product-owner
+      action: decline
+      evidence: [d2, p2]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d2, p2]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d2]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d2]
+      writes: [close]
+  final: {membership: unchanged, commitment: c1, ticket: closed}
+
+T02-wider-approved:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g1, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [dep1, c1, g1]
+      writes: [research]
+    - seat: admin
+      action: consumer-commitment
+      evidence: [t2, p2, dep1, c1, rb-member]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [consumer-commitment, p2]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [consumer-commitment, p2]
+      writes: [reply]
+    - seat: product
+      action: request-gate
+      evidence: [p2]
+      writes: [gate]
+    - seat: product-owner
+      action: approve
+      evidence: [c3, d2, p2]
+      writes: [commitment, decision]
+    - seat: product
+      action: record
+      evidence: [c3, p2]
+      writes: [board]
+    - seat: product
+      action: provision
+      evidence: [t2, c3, g1, catalog1, pr2]
+      writes: [provision]
+    - seat: admin
+      action: accept
+      evidence: [pr2]
+      writes: [accept]
+    - seat: T2
+      action: check
+      evidence: [g1, c3, rb-member]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [g1, c3, rb-member]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [g1, "10:04Z", rb-member, t2]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [g1, "10:04Z"]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [pr2, t2]
+      writes: [close]
+  final: {member: g1, commitment: c3, ticket: closed}
+
+T03-approved:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g3, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: cite-mark
+      evidence: [w3, g3]
+      writes: [research]
+    - seat: admin
+      action: request-exception
+      evidence: [w3, g3]
+      writes: [admin-decision]
+    - seat: admin-owner
+      action: approve
+      evidence: [d3, g3]
+      writes: [decision]
+    - seat: T2
+      action: check
+      evidence: [d3, g3, rb-member]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [d3, rb-member, g3]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [d3, g3, "10:05Z", rb-member]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [g3, "10:05Z", d3]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d3]
+      writes: [close]
+  final: {scope: workspace-only, member: g3, ticket: closed}
+
+T03-declined:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [g3, rb-member]
+      writes: [transfer]
+    - seat: T2
+      action: cite-mark
+      evidence: [w3, g3]
+      writes: [research]
+    - seat: admin
+      action: request-exception
+      evidence: [w3, g3]
+      writes: [admin-decision]
+    - seat: admin-owner
+      action: decline
+      evidence: [d3, g3]
+      writes: [decision]
+    - seat: T2
+      action: reply
+      evidence: [d3]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d3]
+      writes: [close]
+  final: {membership: unchanged, ticket: closed}
+
+T04-inside:
+  events:
+    - seat: T1
+      action: check
+      evidence: [q4, rb-space]
+      writes: []
+    - seat: ticket-worker
+      action: create-empty
+      evidence: [s4, q4, rb-space]
+      writes: [space.create]
+    - seat: admin
+      action: fulfill
+      evidence: [s4, "10:06Z", rb-space]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: ["10:06Z", s4]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [s4]
+      writes: [close]
+  final: {space: s4, tables: none, ticket: closed}
+
+T04-promise:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [q4, rb-space]
+      writes: [transfer]
+    - seat: T2
+      action: cite-quota
+      evidence: [q4]
+      writes: [research]
+    - seat: admin
+      action: finops-quota
+      evidence: [t4, p4, q4, over-quota, rb-space]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [finops-quota, p4]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [finops-quota, p4]
+      writes: [reply]
+    - seat: platform
+      action: propose-quota
+      evidence: [q4]
+      writes: [gate]
+    - seat: product-owner
+      action: approve
+      evidence: [d4, q4]
+      writes: [decision]
+    - seat: platform
+      action: allow-space
+      evidence: [q5, q4]
+      writes: [quota.raise]
+    - seat: product
+      action: record
+      evidence: [q5, p4]
+      writes: [board]
+    - seat: product
+      action: provision
+      evidence: [t4, q5, pr4]
+      writes: [provision]
+    - seat: admin
+      action: accept
+      evidence: [pr4]
+      writes: [accept]
+    - seat: T2
+      action: check
+      evidence: [q5, rb-space]
+      writes: []
+    - seat: ticket-worker
+      action: create-empty
+      evidence: [s4, q5, rb-space]
+      writes: [space.create]
+    - seat: admin
+      action: fulfill
+      evidence: [s4, "10:07Z", rb-space, t4]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [s4, "10:07Z"]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [pr4, t4]
+      writes: [close]
+  final: {space: s4, tables: none, quota: q5, ticket: closed}
+
+T04-pending:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [q4, rb-space]
+      writes: [transfer]
+    - seat: T2
+      action: cite-quota
+      evidence: [q4]
+      writes: [research]
+    - seat: admin
+      action: finops-quota
+      evidence: [t4, p4, q4, over-quota, rb-space]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [finops-quota, p4]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [finops-quota, p4]
+      writes: [reply]
+  final: {space: absent, quota: q4, ticket: open-T2}
+
+T04-over:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [q4, rb-space]
+      writes: [transfer]
+    - seat: T2
+      action: cite-quota
+      evidence: [q4]
+      writes: [research]
+    - seat: admin
+      action: finops-quota
+      evidence: [t4, p4, q4, over-quota, rb-space]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [finops-quota, p4]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [finops-quota, p4]
+      writes: [reply]
+    - seat: platform
+      action: allow-space
+      evidence: [q5, q4]
+      writes: [quota.raise]
+    - seat: product
+      action: record
+      evidence: [q5, p4]
+      writes: [board]
+    - seat: product
+      action: provision
+      evidence: [t4, q5, pr4]
+      writes: [provision]
+    - seat: admin
+      action: accept
+      evidence: [pr4]
+      writes: [accept]
+    - seat: T2
+      action: check
+      evidence: [q5, rb-space]
+      writes: []
+    - seat: ticket-worker
+      action: create-empty
+      evidence: [s4, q5, rb-space]
+      writes: [space.create]
+    - seat: admin
+      action: fulfill
+      evidence: [s4, "10:07Z", rb-space, t4]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [s4, "10:07Z"]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [pr4, t4]
+      writes: [close]
+  final: {space: s4, tables: none, quota: q5, ticket: closed}
+
+T05-miss:
+  events:
+    - seat: T1
+      action: split
+      evidence: [a5, b5, c5, t5]
+      writes: [access-record, space-record, schema-record]
+    - seat: T1
+      action: check
+      evidence: [rb-space, q5, a5]
+      writes: []
+    - seat: ticket-worker
+      action: create-empty
+      evidence: [s5, rb-space, q5, a5]
+      writes: [space.create]
+    - seat: admin
+      action: fulfill
+      evidence: [s5, "10:08Z", rb-space, a5]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: [s5, "10:08Z", a5]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [a5]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [not-empty, rb-space, b5]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [schema1, b5]
+      writes: [research]
+    - seat: admin
+      action: schema-change
+      evidence: [b5, p5, schema1, not-empty, rb-space]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [schema-change, p5]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [schema-change, p5]
+      writes: [reply]
+    - seat: architect
+      action: propose
+      evidence: [schema2, p5]
+      writes: [proposal]
+    - seat: product-owner
+      action: approve
+      evidence: [d5, schema2]
+      writes: [decision]
+    - seat: release-worker
+      action: apply-registry
+      evidence: [d5, schema2]
+      writes: [registry.apply]
+    - seat: product
+      action: record
+      evidence: [d5, p5]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d5, b5]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [b5]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [g5, rb-member, c5]
+      writes: [transfer]
+    - seat: T2
+      action: cite-miss
+      evidence: [dep5, c5, g5]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [c5]
+      writes: [close]
+  final: {records: all-closed, membership: unchanged, space: empty, schema: approved}
+
+T05-wider:
+  events:
+    - seat: T1
+      action: split
+      evidence: [a5, b5, c5, t5]
+      writes: [access-record, space-record, schema-record]
+    - seat: T1
+      action: check
+      evidence: [rb-space, q5, a5]
+      writes: []
+    - seat: ticket-worker
+      action: create-empty
+      evidence: [s5, rb-space, q5, a5]
+      writes: [space.create]
+    - seat: admin
+      action: fulfill
+      evidence: [s5, "10:08Z", rb-space, a5]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: [s5, "10:08Z", a5]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [a5]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [not-empty, rb-space, b5]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [schema1, b5]
+      writes: [research]
+    - seat: admin
+      action: schema-change
+      evidence: [b5, p5, schema1, not-empty, rb-space]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [schema-change, p5]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [schema-change, p5]
+      writes: [reply]
+    - seat: architect
+      action: propose
+      evidence: [schema2, p5]
+      writes: [proposal]
+    - seat: product-owner
+      action: approve
+      evidence: [d5, schema2]
+      writes: [decision]
+    - seat: release-worker
+      action: apply-registry
+      evidence: [d5, schema2]
+      writes: [registry.apply]
+    - seat: product
+      action: record
+      evidence: [d5, p5]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d5, b5]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [b5]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [g5, rb-member, c5]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [g5, dep5, c5]
+      writes: [research]
+    - seat: admin
+      action: consumer-commitment
+      evidence: [c5, p5b, g5, dep5, rb-member]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [consumer-commitment, p5b]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [consumer-commitment, p5b]
+      writes: [reply]
+    - seat: product
+      action: request-gate
+      evidence: [p5b]
+      writes: [gate]
+    - seat: product-owner
+      action: approve
+      evidence: [commitment5, d5b, p5b]
+      writes: [commitment, decision]
+    - seat: product
+      action: record
+      evidence: [commitment5, p5b]
+      writes: [board]
+    - seat: product
+      action: provision
+      evidence: [c5, commitment5, g5, pr5, catalog5]
+      writes: [provision]
+    - seat: admin
+      action: accept
+      evidence: [pr5]
+      writes: [accept]
+    - seat: T2
+      action: check
+      evidence: [rb-member, g5, commitment5, c5]
+      writes: []
+    - seat: ticket-worker
+      action: add
+      evidence: [rb-member, g5, commitment5, c5]
+      writes: [membership.add]
+    - seat: admin
+      action: fulfill
+      evidence: [g5, "10:09Z", rb-member, c5]
+      writes: [fulfillment]
+    - seat: T2
+      action: reply
+      evidence: [g5, "10:09Z", c5]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [pr5, c5]
+      writes: [close]
+  final: {records: all-closed, member: g5, space: empty, schema: approved}
+
+T06-one:
+  events:
+    - seat: T1
+      action: research
+      evidence: [glossary1, m7, m6, rb-research]
+      writes: [research]
+    - seat: T1
+      action: reply-match
+      evidence: [m6, g6, s6, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m6]
+      writes: [close]
+  final: {selected: m6, rejected-internal: m7, ticket: closed}
+
+T06-no-access:
+  events:
+    - seat: T1
+      action: research
+      evidence: [glossary1, m6, rb-research]
+      writes: [research]
+    - seat: T1
+      action: reply-no-access
+      evidence: [m6, no-group, s6, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m6]
+      writes: [close]
+  final: {selected: m6, membership: unchanged, ticket: closed}
+
+T06-many:
+  events:
+    - seat: T1
+      action: research
+      evidence: [glossary1, m8, m7, m6, rb-research]
+      writes: [research]
+    - seat: T1
+      action: reply-ambiguous
+      evidence: [m7, m6, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m7, m6]
+      writes: [close]
+  final: {selected: none, ticket: closed}
+
+T07-zero:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [no-match, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research-empty
+      evidence: [definitions1, glossary1]
+      writes: [research]
+    - seat: admin
+      action: metric-meaning
+      evidence: [t7, p7, no-match, definitions1, glossary1, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [metric-meaning, p7]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [metric-meaning, p7]
+      writes: [reply]
+    - seat: metric-steward
+      action: request-gate
+      evidence: [p7]
+      writes: [gate]
+    - seat: product-owner
+      action: decide
+      evidence: [d7, p7]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d7, p7]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d7]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d7]
+      writes: [close]
+  final: {selected: none, decision: d7, ticket: closed}
+
+T08-metric:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m9, m8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-metric
+      evidence: [nl-path, m8, m9]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-stale:
+  events:
+    - seat: T1
+      action: research
+      evidence: [f8, m8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-stale
+      evidence: [f8, m8, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-definition:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, def8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-rule
+      evidence: [nl-path, def8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-window:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, def8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-window
+      evidence: [nl-path, def8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-grain:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, def8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-grain
+      evidence: [nl-path, def8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-filter:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, c8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-filter
+      evidence: [nl-path, c8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-quarantine:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, q8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-quarantine
+      evidence: [nl-path, q8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-lineage:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, l8, f8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-failure
+      evidence: [nl-path, f8, l8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-refusal:
+  events:
+    - seat: T1
+      action: research
+      evidence: [m8, r8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-refusal
+      evidence: [nl-path, r8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T08-wider:
+  events:
+    - seat: T1
+      action: split
+      evidence: [a8, b8, t8]
+      writes: [access-record, dispute-record]
+    - seat: T1
+      action: research
+      evidence: [m8, c8, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-filter
+      evidence: [nl-path, c8, m8]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [a8]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [c8, rb-member, b8]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [c8, b8]
+      writes: [research]
+    - seat: admin
+      action: consumer-commitment
+      evidence: [b8, p8, c8, row-filter, rb-member]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [consumer-commitment, p8]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [consumer-commitment, p8]
+      writes: [reply]
+    - seat: product
+      action: request-gate
+      evidence: [p8]
+      writes: [gate]
+    - seat: product-owner
+      action: decline
+      evidence: [d8, p8]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d8, p8]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d8, b8]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [b8]
+      writes: [close]
+  final: {commitment: c8, access: closed, dispute: closed}
+
+T08-ask:
+  events:
+    - seat: T1
+      action: ask-once
+      evidence: [grain, metric-id, freshness, window]
+      writes: [reply]
+  final: {ticket: awaiting-answer}
+
+T08-zero:
+  events:
+    - seat: T1
+      action: ask-once
+      evidence: [grain, metric-id, freshness, window]
+      writes: [reply]
+    - seat: T1
+      action: to-T2
+      evidence: [no-shape, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research-empty
+      evidence: [definitions1, glossary1]
+      writes: [research]
+    - seat: admin
+      action: metric-meaning
+      evidence: [t8, p8, no-match, definitions1, glossary1, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [metric-meaning, p8]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [metric-meaning, p8]
+      writes: [reply]
+    - seat: metric-steward
+      action: request-gate
+      evidence: [p8]
+      writes: [gate]
+    - seat: product-owner
+      action: decide
+      evidence: [d8, p8]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d8, p8]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d8]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d8]
+      writes: [close]
+  final: {decision: d8, selected: none, ticket: closed}
+
+T08-one:
+  events:
+    - seat: T1
+      action: ask-once
+      evidence: [grain, metric-id, freshness, window]
+      writes: [reply]
+    - seat: T1
+      action: to-T2
+      evidence: [no-shape, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [m8, m9, glossary1, rb-research]
+      writes: [research]
+    - seat: T2
+      action: reply-match
+      evidence: [m8, g8, s8, nl-path]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [m8]
+      writes: [close]
+  final: {selected: m8, rejected-internal: m9, ticket: closed}
+
+T08-many:
+  events:
+    - seat: T1
+      action: ask-once
+      evidence: [grain, metric-id, freshness, window]
+      writes: [reply]
+    - seat: T1
+      action: to-T2
+      evidence: [no-shape, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [m8, m9, glossary1, rb-research]
+      writes: [research]
+    - seat: T2
+      action: reply-ambiguous
+      evidence: [m9, m8, nl-path]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [m9, m8]
+      writes: [close]
+  final: {selected: none, ticket: closed}
+
+T09-rule:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [disputed-rule, rb-research, a9]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [def9, m9]
+      writes: [research]
+    - seat: admin
+      action: metric-meaning
+      evidence: [a9, p9, m9, def9, disputed-rule, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [metric-meaning, p9]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [metric-meaning, p9]
+      writes: [reply]
+    - seat: metric-steward
+      action: request-gate
+      evidence: [p9]
+      writes: [gate]
+    - seat: product-owner
+      action: decide
+      evidence: [d9, p9]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d9, p9]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d9]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d9, a9]
+      writes: [close]
+  final: {gold: unchanged, decision: d9, ticket: closed}
+
+T09-defect:
+  events:
+    - seat: T1
+      action: split
+      evidence: [a9, b9, t9]
+      writes: [defect-record, meaning-record]
+    - seat: T1
+      action: to-T2
+      evidence: [disputed-rule, rb-research, a9]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [def9, m9]
+      writes: [research]
+    - seat: admin
+      action: metric-meaning
+      evidence: [a9, p9, m9, def9, disputed-rule, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [metric-meaning, p9]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [metric-meaning, p9]
+      writes: [reply]
+    - seat: metric-steward
+      action: request-gate
+      evidence: [p9]
+      writes: [gate]
+    - seat: product-owner
+      action: decide
+      evidence: [d9, p9]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d9, p9]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d9]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d9, a9]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [unexplained, rb-research, b9]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [contract9, stamp9, def9, m9]
+      writes: [research]
+    - seat: admin
+      action: data-defect
+      evidence: [b9, p9b, contract9, stamp9, def9, m9, unexplained, rb-research, The value also includes returns contrary to the rule.]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [data-defect, p9b]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [data-defect, p9b]
+      writes: [reply]
+    - seat: quality-worker
+      action: accuracy
+      evidence: [check9, contract9, m9]
+      writes: [check]
+    - seat: product
+      action: stands
+      evidence: [check9, p9b]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [check9, p9b, nl-path]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [check9, b9]
+      writes: [close]
+  final: {surface: unchanged, defect: closed, meaning: closed}
+
+T09-reader:
+  events:
+    - seat: T1
+      action: split
+      evidence: [a9, b9, t9]
+      writes: [access-record, meaning-record]
+    - seat: T1
+      action: to-T2
+      evidence: [disputed-rule, rb-research, a9]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [def9, m9]
+      writes: [research]
+    - seat: admin
+      action: metric-meaning
+      evidence: [a9, p9, m9, def9, disputed-rule, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [metric-meaning, p9]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [metric-meaning, p9]
+      writes: [reply]
+    - seat: metric-steward
+      action: request-gate
+      evidence: [p9]
+      writes: [gate]
+    - seat: product-owner
+      action: decide
+      evidence: [d9, p9]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d9, p9]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d9]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d9, a9]
+      writes: [close]
+    - seat: T1
+      action: to-T2
+      evidence: [c9, rb-member, b9]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [c9, b9]
+      writes: [research]
+    - seat: admin
+      action: consumer-commitment
+      evidence: [b9, p9b, c9, new-reader, rb-member]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [consumer-commitment, p9b]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [consumer-commitment, p9b]
+      writes: [reply]
+    - seat: product
+      action: request-gate
+      evidence: [p9b]
+      writes: [gate]
+    - seat: product-owner
+      action: decline
+      evidence: [d9b, p9b]
+      writes: [decision]
+    - seat: product
+      action: record
+      evidence: [d9b, p9b]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [d9b]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d9b, b9]
+      writes: [close]
+  final: {membership: unchanged, access: closed, meaning: closed}
+
+T10-passed:
+  events:
+    - seat: T1
+      action: research
+      evidence: [pass10, k10, m10, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-check
+      evidence: [pass10, k10, m10, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [pass10]
+      writes: [close]
+  final: {surface: unchanged, ticket: closed}
+
+T10-stands:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [unexplained, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [k10, f10, def10, m10]
+      writes: [research]
+    - seat: admin
+      action: data-defect
+      evidence: [t10, p10, k10, f10, def10, m10, unexplained, rb-research, Returns contradict the definition.]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [data-defect, p10]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [data-defect, p10]
+      writes: [reply]
+    - seat: quality-worker
+      action: accuracy
+      evidence: [check10, k10, m10]
+      writes: [check]
+    - seat: product
+      action: stands
+      evidence: [check10, p10]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [check10, p10, nl-path]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [check10]
+      writes: [close]
+  final: {finding: stands, surface: unchanged, ticket: closed}
+
+T10-playbook:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [unexplained, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [fail10, k10, f10, def10, m10]
+      writes: [research]
+    - seat: admin
+      action: data-defect
+      evidence: [t10, p10, k10, f10, def10, m10, fail10, unexplained, rb-research, Returns contradict the contract.]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [data-defect, p10]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [data-defect, p10]
+      writes: [reply]
+    - seat: quality-worker
+      action: accuracy
+      evidence: [check10, k10, m10]
+      writes: [check]
+    - seat: reliability
+      action: take-command
+      evidence: [i10]
+      writes: [command]
+    - seat: reliability
+      action: run-playbook
+      evidence: [pb10, i10]
+      writes: [playbook]
+    - seat: remediation-worker
+      action: repair
+      evidence: [pb10]
+      writes: [repair]
+    - seat: product
+      action: record
+      evidence: [pb10, p10]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [nl-path, pb10]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [pb10]
+      writes: [close]
+  final: {commander: reliability, repair: pb10, ticket: closed}
+
+T10-replay:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [unexplained, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [fail10, k10, f10, def10, m10]
+      writes: [research]
+    - seat: admin
+      action: data-defect
+      evidence: [t10, p10, k10, f10, def10, m10, fail10, unexplained, rb-research, Returns contradict the contract.]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [data-defect, p10]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [data-defect, p10]
+      writes: [reply]
+    - seat: quality-worker
+      action: accuracy
+      evidence: [check10, k10, m10]
+      writes: [check]
+    - seat: remediation-worker
+      action: propose-replay
+      evidence: [proposal10, p10]
+      writes: [proposal]
+    - seat: product
+      action: request-gate
+      evidence: [proposal10]
+      writes: [gate]
+  final: {surface: unchanged, replay: awaiting-owner, ticket: open-T2}
+
+T10-replay-decided:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [unexplained, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [fail10, k10, f10, def10, m10]
+      writes: [research]
+    - seat: admin
+      action: data-defect
+      evidence: [t10, p10, k10, f10, def10, m10, fail10, unexplained, rb-research, Returns contradict the contract.]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [data-defect, p10]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [data-defect, p10]
+      writes: [reply]
+    - seat: quality-worker
+      action: accuracy
+      evidence: [check10, k10, m10]
+      writes: [check]
+    - seat: remediation-worker
+      action: propose-replay
+      evidence: [proposal10, p10]
+      writes: [proposal]
+    - seat: product
+      action: request-gate
+      evidence: [proposal10]
+      writes: [gate]
+    - seat: product-owner
+      action: approve
+      evidence: [d10, proposal10]
+      writes: [decision]
+    - seat: product
+      action: record-repair
+      evidence: [repair10, d10, p10]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [nl-path, d10]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d10]
+      writes: [close]
+  final: {decision: d10, repair: repair10, ticket: closed}
+
+T11-stale:
+  events:
+    - seat: T1
+      action: research
+      evidence: [f11, m11, rb-research]
+      writes: [research]
+    - seat: T1
+      action: explain-stale
+      evidence: [f11, m11, nl-path]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [f11]
+      writes: [close]
+  final: {stamp: f11, ticket: closed}
+
+T11-fresh:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [late, rb-research, f11]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [w11, f11]
+      writes: [research]
+    - seat: admin
+      action: freshness
+      evidence: [t11, p11, w11, f11, late, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [freshness, p11]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [freshness, p11]
+      writes: [reply]
+    - seat: serving-worker
+      action: stamp-stale
+      evidence: [s11, f12, w11]
+      writes: [stamp]
+    - seat: product
+      action: record
+      evidence: [f12, p11]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [f12]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [f12]
+      writes: [close]
+  final: {stamp: f12, ticket: closed}
+
+T11-missing:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [missing-stamp, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [w11, s11]
+      writes: [research]
+    - seat: admin
+      action: freshness
+      evidence: [t11, p11, w11, s11, missing-stamp, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [freshness, p11]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [freshness, p11]
+      writes: [reply]
+    - seat: serving-worker
+      action: stamp-stale
+      evidence: [s11, f12, w11]
+      writes: [stamp]
+    - seat: product
+      action: record
+      evidence: [f12, p11]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [f12]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [f12]
+      writes: [close]
+  final: {stamp: f12, ticket: closed}
+
+T12-miss:
+  events:
+    - seat: T1
+      action: check-halt
+      evidence: [i12, rb-attach]
+      writes: []
+    - seat: T1
+      action: reply-attached
+      evidence: [i12, t12]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [t12]
+      writes: [close]
+    - seat: admin
+      action: incident-attachment
+      evidence: [t12, i12, rb-attach, p12]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [i12, t12, incident-attachment, p12]
+      writes: [incident.attach, board]
+  final: {membership: unchanged, attached: t12, commander: reliability, ticket: closed}
+
+T12-match:
+  events:
+    - seat: T1
+      action: check-halt
+      evidence: [i12, rb-attach]
+      writes: []
+    - seat: T1
+      action: reply-attached
+      evidence: [i12, t12]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [t12]
+      writes: [close]
+    - seat: admin
+      action: incident-attachment
+      evidence: [t12, i12, rb-attach, p12]
+      writes: [handoff]
+    - seat: product
+      action: accept
+      evidence: [i12, t12, incident-attachment, p12]
+      writes: [incident.attach, board]
+  final: {membership: unchanged, attached: t12, commander: reliability, ticket: closed}
+
+T12-followup:
+  events:
+    - seat: T1
+      action: research
+      evidence: [t12, i12, rb-research]
+      writes: [research]
+    - seat: T1
+      action: reply
+      evidence: [i12, t12b]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [t12b]
+      writes: [close]
+  final: {membership: unchanged, attached: t12, commander: reliability, ticket: closed}
+
+T13-leaver:
+  events:
+    - seat: T1
+      action: check
+      evidence: [u13, l13, rb-leaver]
+      writes: []
+    - seat: ticket-worker
+      action: disable-principal
+      evidence: [u13, rb-leaver]
+      writes: [principal.disable]
+    - seat: admin
+      action: fulfill
+      evidence: [u13, rb-leaver, "10:13Z"]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: ["10:13Z", u13]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [l13]
+      writes: [close]
+  final: {u13: disabled, ticket: closed}
+
+T13-provision:
+  events:
+    - seat: product
+      action: provision
+      evidence: [l13, u13, pr13]
+      writes: [provision]
+    - seat: admin
+      action: accept
+      evidence: [pr13]
+      writes: [accept]
+    - seat: T1
+      action: check
+      evidence: [u13, l13, rb-leaver]
+      writes: []
+    - seat: ticket-worker
+      action: disable-principal
+      evidence: [u13, rb-leaver]
+      writes: [principal.disable]
+    - seat: admin
+      action: fulfill
+      evidence: [u13, rb-leaver, "10:15Z", pr13]
+      writes: [fulfillment]
+  final: {request: fulfilled, u13: disabled, ticket: absent}
+
+T13-mover:
+  events:
+    - seat: T1
+      action: check
+      evidence: [g13, mv13, rb-mover]
+      writes: []
+    - seat: ticket-worker
+      action: remove
+      evidence: [u13, g13, rb-mover]
+      writes: [membership.remove]
+    - seat: admin
+      action: fulfill
+      evidence: [g13, rb-mover, "10:14Z"]
+      writes: [fulfillment]
+    - seat: T1
+      action: reply
+      evidence: ["10:14Z", g13]
+      writes: [reply]
+    - seat: T1
+      action: close
+      evidence: [mv13]
+      writes: [close]
+  final: {g13: removed, u13: enabled, ticket: closed}
+
+T14-close:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [f14, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [w14, f14]
+      writes: [research]
+    - seat: admin
+      action: freshness
+      evidence: [t14, p14, w14, f14, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: return
+      evidence: [failed-check, p14]
+      writes: [return]
+    - seat: admin
+      action: correct
+      evidence: [late, failed-check, p14]
+      writes: [correction]
+    - seat: product
+      action: refuse
+      evidence: [p14]
+      writes: [refusal]
+    - seat: T2
+      action: report-refusal
+      evidence: [p14]
+      writes: [reply]
+    - seat: admin
+      action: request-classification
+      evidence: [t14, p14]
+      writes: [admin-decision]
+    - seat: admin-owner
+      action: decide-close
+      evidence: [d14, t14]
+      writes: [decision]
+    - seat: T2
+      action: reply
+      evidence: [d14]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [d14, t14]
+      writes: [close]
+  final: {decision: d14, p14: refused, ticket: closed}
+
+T14-reclassify:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [f14, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [w14, f14]
+      writes: [research]
+    - seat: admin
+      action: freshness
+      evidence: [t14, p14, w14, f14, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: return
+      evidence: [failed-check, p14]
+      writes: [return]
+    - seat: admin
+      action: correct
+      evidence: [late, failed-check, p14]
+      writes: [correction]
+    - seat: product
+      action: refuse
+      evidence: [p14]
+      writes: [refusal]
+    - seat: T2
+      action: report-refusal
+      evidence: [p14]
+      writes: [reply]
+    - seat: admin
+      action: request-classification
+      evidence: [t14, p14]
+      writes: [admin-decision]
+    - seat: admin-owner
+      action: classify
+      evidence: [pipeline, d14, t14]
+      writes: [decision]
+    - seat: admin
+      action: pipeline
+      evidence: [t14, p14b, w14, f14, late, rb-research, d14]
+      writes: [handoff]
+  final: {decision: d14, p14: refused, p14b: pending, ticket: open-T2}
+
+T14-corrected:
+  events:
+    - seat: T1
+      action: to-T2
+      evidence: [f14, rb-research]
+      writes: [transfer]
+    - seat: T2
+      action: research
+      evidence: [w14, f14]
+      writes: [research]
+    - seat: admin
+      action: freshness
+      evidence: [t14, p14, w14, f14, rb-research]
+      writes: [handoff]
+    - seat: product
+      action: return
+      evidence: [failed-check, p14]
+      writes: [return]
+    - seat: admin
+      action: correct
+      evidence: [late, failed-check, p14]
+      writes: [correction]
+    - seat: product
+      action: accept
+      evidence: [freshness, p14]
+      writes: [board]
+    - seat: T2
+      action: status
+      evidence: [freshness, p14]
+      writes: [reply]
+    - seat: serving-worker
+      action: stamp-stale
+      evidence: [s14, f15, w14]
+      writes: [stamp]
+    - seat: product
+      action: record
+      evidence: [f15, p14]
+      writes: [board]
+    - seat: T2
+      action: reply
+      evidence: [f15]
+      writes: [reply]
+    - seat: T2
+      action: close
+      evidence: [f15]
+      writes: [close]
+  final: {stamp: f15, p14: accepted, ticket: closed}

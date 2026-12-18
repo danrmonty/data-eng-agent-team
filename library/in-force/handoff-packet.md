@@ -45,7 +45,7 @@ Metric meaning is one human-gate packet. The Metric Steward prepares it. The glo
 
 Schema change uses `library/data-eng/in-force/schema-evolution.md`. The Architect proposes. The data product owner approves. The Release worker applies the registry. Data administration does not apply it.
 
-Consumer commitment is one human-gate packet. The ask is a request for a new reader, a wider row set, or a wider column set. A failed clause with no such request is a research reply. It is not this class. Accept grants nothing. After the commitment is recorded, a provision request names that commitment and the open ticket id.
+Consumer commitment is one human-gate packet for a new reader class, a wider row set, or a wider column set. A mismatch under an existing rule stays with [support](../../skills/route-seam.md#membership-requests). Accept grants nothing. After the owner records the commitment, a provision request names that commitment and the open ticket ID.
 
 FinOps quota stays with the Platform Engineer. When the quota is a promise, it also stays with the data product owner. Accept creates no data space. After the quota record allows the space, a provision request asks for one empty data space and names the open ticket id.
 

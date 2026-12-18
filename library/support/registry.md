@@ -1,8 +1,8 @@
 # Support registry
 
-Resolve a support label here, then open the file.
-The data-product registry is `library/registry.md`.
-A label in this registry and in `library/registry.md` opens one file when the paths match. If the paths differ, the label is not decided. Stop. `library/support/conflicts.md` is the rewrite list for names that are easy to merge.
+Use [Resolve a label](../../skills/resolve-label.md) with this table and the [product registry](../registry.md).
+A recognized entry with `redirect` keeps the source term. This table gives the status and destination of the definition.
+See [Name collisions](conflicts.md) for the reasons.
 
 | Label | Status | File |
 | --- | --- | --- |

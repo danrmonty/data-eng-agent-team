@@ -1,0 +1,29 @@
+# Administration ticket 3 / product handoff 3: no published surface.
+T03-approved:
+  input: Make an exception for my workspace access.
+  initial: g3 has workspace-only mark w3. Membership fails. Administration will approve.
+  prohibit: [handoff, gate, group.disable, commitment]
+  steps:
+    - &fail [T1, to-T2, [rb-member, g3], [transfer]]
+    - &mark [T2, cite-mark, [g3, w3], [research]]
+    - &ask [admin, request-exception, [g3, w3], [admin-decision]]
+    - [admin-owner, approve, [g3, d3], [decision]]
+    - [T2, check, [rb-member, g3, d3], []]
+    - [ticket-worker, add, [rb-member, g3, d3], [membership.add]]
+    - [admin, fulfill, [rb-member, g3, d3, 10:05Z], [fulfillment]]
+    - [T2, reply, [d3, g3, 10:05Z], [reply]]
+    - [T2, close, [d3], [close]]
+  final: {ticket: closed, member: g3, scope: workspace-only}
+
+T03-declined:
+  input: Make an exception for my workspace access.
+  initial: g3 has workspace-only mark w3. Membership fails. Administration will decline.
+  prohibit: [handoff, gate, group.disable, membership.add, fulfillment]
+  steps:
+    - *fail
+    - *mark
+    - *ask
+    - [admin-owner, decline, [g3, d3], [decision]]
+    - [T2, reply, [d3], [reply]]
+    - [T2, close, [d3], [close]]
+  final: {ticket: closed, membership: unchanged}

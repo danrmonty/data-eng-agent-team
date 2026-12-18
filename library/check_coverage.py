@@ -1,476 +1,278 @@
 #!/usr/bin/env python3
-"""Check source-term coverage, file shape, unique ids, and registry lookup."""
+"""Check source ownership and both registries against the vocabulary, not each other."""
 
 from __future__ import annotations
 
 import re
 import sys
+from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
+
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "library"
+RETIRED = "library/retired-labels.md"
+REQUIRED_SECTIONS = ("Definition", "Scope in this org", "Not this term", "Source")
 
 
-def product_dirs(kind: str) -> list[Path]:
-    folders = [LIB / kind, LIB / "data-eng" / kind]
-    return [folder for folder in folders if folder.is_dir()]
+class Target(NamedTuple):
+    status: str
+    ref: str
 
 
-def vocab_files(kind: str) -> list[Path]:
-    found = []
-    for folder in product_dirs(kind):
-        found.extend(sorted(folder.glob("*.md")))
-    return found
+@dataclass
+class Entry:
+    id: str
+    target: Target
+    names: list[str]
+    source_terms: list[str]
+    retired_aliases: list[str]
+    redirect: str | None
 
 
-REQUIRED_KEYS = [
-    "id",
-    "label",
-    "status",
-    "aliases",
-    "retired_aliases",
-    "source_terms",
-    "distinguishes",
-]
-REQUIRED_SECTIONS = ["Definition", "Scope in this org", "Not this term", "Source"]
+def parse_entry(raw: str, target: Target, errors: list[str]) -> Entry | None:
+    try:
+        data = yaml.safe_load(raw)
+    except yaml.YAMLError as exc:
+        errors.append(f"METADATA {target.ref}: {exc}")
+        return None
+    if not isinstance(data, dict):
+        errors.append(f"METADATA {target.ref}: expected a mapping")
+        return None
 
-# Lookup keys that retired-labels.md resolves. Conditional rows stay on that file.
-RETIRED_LOOKUP = [
-    "process close",
-    "close",
-    "supervisor close",
-    "gold",
-    "serve plane",
-    "serve-plane",
-    "read plane",
-    "read-plane",
-    "the model",
-    "the five",
-    "the five questions",
-    "partition group",
-    "write",
-    "systems design",
-    "Staff Data Engineer",
-    "episodic memory",
-    "single source of truth",
-    "SLA",
-    "checkpoint",
-    "DAG",
-    "overwrite when the served snapshot must not move",
-]
+    strings = ["id", "status"]
+    lists = ["source_terms"]
+    if target.status == "in-force":
+        strings.append("label")
+        lists.extend(["aliases", "retired_aliases", "distinguishes"])
+    elif "redirect" in data:
+        strings.append("redirect")
+    for key in strings:
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            errors.append(f"METADATA {target.ref}: missing or invalid {key}")
+            return None
+    for key in lists:
+        values = data.get(key)
+        if not isinstance(values, list) or not all(isinstance(v, str) and v.strip() for v in values):
+            errors.append(f"METADATA {target.ref}: missing or invalid {key}")
+            return None
 
-
-def bullets(path: Path) -> list[str]:
-    found = []
-    for line in path.read_text().splitlines():
-        match = re.match(r"^- (.+)$", line)
-        if match:
-            found.append(match.group(1).strip())
-    return found
+    if data["status"] != target.status:
+        errors.append(f"STATUS {target.ref}: {data['status']} expected {target.status}")
+    if target.status == "in-force":
+        if data["id"] != Path(target.ref).stem:
+            errors.append(f"ID_NE_STEM {target.ref} id={data['id']}")
+        names = [data["label"], *data["aliases"]]
+        return Entry(data["id"], target, names, data["source_terms"], data["retired_aliases"], None)
+    heading = target.ref.split("#", 1)[1]
+    return Entry(data["id"], target, [heading], data["source_terms"], [], data.get("redirect"))
 
 
-def parse_front_matter(text: str) -> tuple[dict, str] | tuple[None, str]:
-    if not text.startswith("---\n"):
-        return None, text
-    end = text.find("\n---\n", 4)
-    if end < 0:
-        return None, text
-    raw = text[4:end]
-    body = text[end + 5 :]
-    data: dict = {}
-    current = None
-    for line in raw.splitlines():
-        if re.match(r"^[A-Za-z0-9_]+:", line):
-            key, _, rest = line.partition(":")
-            rest = rest.strip()
-            current = key
-            if rest == "[]":
-                data[key] = []
-            elif rest == "":
-                data[key] = []
-            else:
-                data[key] = rest.strip('"')
-        elif current and line.startswith("  - "):
-            item = line[4:].strip().strip('"')
-            if not isinstance(data.get(current), list):
-                data[current] = []
-            data[current].append(item)
-    return data, body
-
-
-def claimed() -> dict[str, list[str]]:
-    owners: dict[str, list[str]] = {}
-    for path in vocab_files("in-force") + vocab_files("recognized"):
-        text = path.read_text()
-        in_block = False
-        for line in text.splitlines():
-            if line.startswith("source_terms:"):
-                in_block = True
-                continue
-            if in_block:
-                stripped = line.strip()
-                if stripped.startswith("- "):
-                    term = stripped[2:].strip().strip('"')
-                    owners.setdefault(term, []).append(str(path.relative_to(ROOT)))
-                elif stripped == "":
-                    continue
-                else:
-                    in_block = False
-    return owners
-
-
-def registry_rows() -> list[tuple[str, str, str]]:
-    text = (LIB / "registry.md").read_text()
-    return re.findall(r"^\| ([^|]+) \| (in-force|recognized|retired) \| `([^`]+)` \|", text, re.M)
-
-
-def recognized_entries() -> list[tuple[Path, str, str]]:
+def vocabulary(folders: list[Path], errors: list[str]) -> list[Entry]:
     entries = []
-    for path in vocab_files("recognized"):
-        blocks = re.split(r"^## ", path.read_text(), flags=re.M)[1:]
-        for block in blocks:
-            heading = block.splitlines()[0].strip()
-            match = re.search(r"^id: (.+)$", block, re.M)
-            rid = match.group(1).strip() if match else ""
-            entries.append((path, heading, rid))
-    return entries
-
-
-def support_files() -> list[Path]:
-    folders = [LIB / "support" / "in-force", LIB / "support" / "recognized"]
-    found = []
     for folder in folders:
-        found.extend(sorted(folder.glob("*.md")))
-    return found
-
-
-def claimed_in(files: list[Path]) -> dict[str, list[str]]:
-    owners: dict[str, list[str]] = {}
-    for path in files:
-        in_block = False
-        for line in path.read_text().splitlines():
-            if line.startswith("source_terms:"):
-                in_block = True
+        for path in sorted((folder / "in-force").glob("*.md")):
+            ref = str(path.relative_to(ROOT))
+            parts = re.split(r"^---$", path.read_text(), maxsplit=2, flags=re.M)
+            if len(parts) != 3 or parts[0]:
+                errors.append(f"NO_FRONTMATTER {ref}")
                 continue
-            if in_block:
-                stripped = line.strip()
-                if stripped.startswith("- "):
-                    term = stripped[2:].strip().strip('"')
-                    owners.setdefault(term, []).append(str(path.relative_to(ROOT)))
-                elif stripped == "":
-                    continue
-                else:
-                    in_block = False
-    return owners
+            _, raw, body = parts
+            headings = re.findall(r"^## (.+)$", body, re.M)
+            for section in REQUIRED_SECTIONS:
+                if section not in headings:
+                    errors.append(f"MISSING_SECTION {ref} {section}")
+            entry = parse_entry(raw, Target("in-force", ref), errors)
+            if entry:
+                entries.append(entry)
 
-
-def support_recognized() -> list[tuple[Path, str, str]]:
-    entries = []
-    for path in sorted((LIB / "support" / "recognized").glob("*.md")):
-        blocks = re.split(r"^## ", path.read_text(), flags=re.M)[1:]
-        for block in blocks:
-            heading = block.splitlines()[0].strip()
-            match = re.search(r"^id: (.+)$", block, re.M)
-            rid = match.group(1).strip() if match else ""
-            entries.append((path, heading, rid))
+        for path in sorted((folder / "recognized").glob("*.md")):
+            blocks = re.split(r"^## ", path.read_text(), flags=re.M)[1:]
+            seen = set()
+            for block in blocks:
+                heading, _, body = block.partition("\n")
+                ref = f"{path.relative_to(ROOT)}#{heading.strip()}"
+                if ref in seen:
+                    errors.append(f"DUP_HEADING {ref}")
+                seen.add(ref)
+                raw = body.strip().partition("\n\n")[0]
+                entry = parse_entry(raw, Target("recognized", ref), errors)
+                if entry:
+                    entries.append(entry)
     return entries
 
 
-def file_of(ref: str) -> str:
-    return ref.split("#", 1)[0]
+def check_sources(entries: list[Entry], lists: list[str], errors: list[str],
+                  product_terms: set[str] | None = None) -> set[str]:
+    support = product_terms is not None
+    prefix = "SUPPORT_" if support else ""
+    bullets = []
+    for name in lists:
+        text = (ROOT / "terms" / f"term-list-{name}.md").read_text()
+        bullets.extend(term.strip() for term in re.findall(r"^- (.+)$", text, re.M))
+    sources = set(bullets)
+    owners = defaultdict(list)
+    for entry in entries:
+        for term in entry.source_terms:
+            owners[term].append(entry.target.ref)
+    missing = sources - owners.keys()
+    dupes = {term for term, refs in owners.items() if len(refs) > 1}
+    unknown = owners.keys() - sources
+    cross = sources & (product_terms or set())
+    print(f"{'support' if support else 'source'} bullets: {len(bullets)} unique: {len(sources)}")
+    print(f"{'support ' if support else ''}claimed: {len(owners)} missing: {len(missing)} "
+          f"dupes: {len(dupes)} unknown: {len(unknown)}" + (f" cross: {len(cross)}" if support else ""))
+    for reason, terms in (("MISSING", missing), ("DUPES", dupes), ("UNKNOWN", unknown), ("CROSS", cross)):
+        for term in sorted(terms):
+            errors.append(f"{prefix}{reason} {term}: {owners.get(term, [])}")
+    return set(owners)
 
 
-def check_support(errors: list[str], product_inforce_ids: set[str], product_recognized_ids: set[str]) -> None:
-    files = support_files()
-    owners = claimed_in(files)
-    product_owners = claimed()
-    sources = bullets(ROOT / "terms" / "term-list-on-call-support.md")
-    unique = list(dict.fromkeys(sources))
-    missing = [term for term in unique if term not in owners]
-    dupes = {term: paths for term, paths in owners.items() if len(paths) > 1}
-    unknown = [term for term in owners if term not in set(unique)]
-    cross = {term: product_owners[term] for term in unique if term in product_owners}
-    print(f"support bullets: {len(sources)} unique: {len(unique)}")
-    print(
-        f"support claimed: {len(owners)} missing: {len(missing)} "
-        f"dupes: {len(dupes)} unknown: {len(unknown)} cross: {len(cross)}"
-    )
-    if missing:
-        errors.append("SUPPORT_MISSING")
-        errors.extend(f"- {term}" for term in missing)
-    if dupes:
-        errors.append("SUPPORT_DUPES")
-        errors.extend(f"- {term}: {paths}" for term, paths in dupes.items())
-    if unknown:
-        errors.append("SUPPORT_UNKNOWN")
-        errors.extend(f"- {term}" for term in unknown)
-    if cross:
-        errors.append("SUPPORT_CROSS")
-        errors.extend(f"- {term}: {paths}" for term, paths in cross.items())
+def retired_labels(by_id: dict[str, Entry], errors: list[str]) -> set[str]:
+    """The first item is the lookup key. Commas can introduce variants or conditions."""
+    aliases = {alias for entry in by_id.values() for alias in entry.retired_aliases}
+    labels = set()
+    table = ROOT / RETIRED
+    if not table.is_file():
+        return aliases  # The registry check reports the missing file for each label.
+    for cell, refs in re.findall(r"^\| ([^|]+) \| [^|]+ \| (`[^|]+`) \|", table.read_text(), re.M):
+        label, *qualifiers = cell.split(", ")
+        if label != "condition":  # An in-force label with a conditional rewrite.
+            labels.add(label)
+            labels.update(aliases.intersection(qualifiers))
+        for entry_id in re.findall(r"`([^`]+)`", refs):
+            if entry_id not in by_id:
+                errors.append(f"REWRITE_ID {label}: {RETIRED} unknown id {entry_id}")
+    # The longer alias on question-set selects one branch of the unqualified rule.
+    if "the five" in labels and "the five questions" in aliases:
+        labels.add("the five questions")
+    for alias in sorted(aliases - labels):
+        errors.append(f"MISSING_REWRITE {alias}: {RETIRED}")
+    return labels | aliases
 
-    support_ids = set()
-    for path in sorted((LIB / "support" / "in-force").glob("*.md")):
-        fm, body = parse_front_matter(path.read_text())
-        if fm is None:
-            errors.append(f"NO_FRONTMATTER {path.name}")
-            continue
-        for key in REQUIRED_KEYS:
-            if key not in fm:
-                errors.append(f"MISSING_KEY {path.name} {key}")
-        if fm.get("id") != path.stem:
-            errors.append(f"ID_NE_STEM {path.name} id={fm.get('id')}")
-        if fm.get("status") != "in-force":
-            errors.append(f"STATUS {path.name}")
-        sid = fm.get("id")
-        if sid in product_inforce_ids or sid in support_ids:
-            errors.append(f"SUPPORT_ID_OVERLAP {sid}")
-        support_ids.add(sid)
-        headings = re.findall(r"^## (.+)$", body, re.M)
-        for section in REQUIRED_SECTIONS:
-            if section not in headings:
-                errors.append(f"MISSING_SECTION {path.name} {section}")
 
-    seen: dict[str, str] = {}
-    for path, heading, rid in support_recognized():
-        if not rid:
-            errors.append(f"NO_RECOGNIZED_ID {path.name} #{heading}")
-            continue
-        if rid in seen or rid in product_recognized_ids or rid in product_inforce_ids or rid in support_ids:
-            errors.append(f"SUPPORT_DUP_RECOGNIZED_ID {rid}")
-        seen[rid] = f"{path.name}#{heading}"
-
-    rows = re.findall(
-        r"^\| ([^|]+) \| (in-force|recognized|retired) \| `([^`]+)` \|",
-        (LIB / "support" / "registry.md").read_text(),
-        re.M,
-    )
-    by_label: dict[str, list[tuple[str, str]]] = {}
-    for label, status, file in rows:
-        by_label.setdefault(label.strip(), []).append((status, file))
-    print(f"support registry rows: {len(rows)}")
-    for label, hits in by_label.items():
-        if len(hits) > 1:
-            errors.append(f"SUPPORT_REGISTRY_DUP {label}: {hits}")
-
-    def has(label: str) -> bool:
-        return label in by_label
-
-    for path in sorted((LIB / "support" / "in-force").glob("*.md")):
-        fm, _ = parse_front_matter(path.read_text())
-        if not fm:
-            continue
-        label = str(fm.get("label", ""))
-        if not has(label):
-            errors.append(f"SUPPORT_REGISTRY_MISSING_LABEL {label}")
-        for alias in fm.get("aliases") or []:
-            if not has(str(alias)):
-                errors.append(f"SUPPORT_REGISTRY_MISSING_ALIAS {alias}")
-        for term in fm.get("source_terms") or []:
-            if not has(str(term)):
-                errors.append(f"SUPPORT_REGISTRY_MISSING_SOURCE {term}")
-
-    for path, heading, _rid in support_recognized():
-        if not has(heading):
-            errors.append(f"SUPPORT_REGISTRY_MISSING_HEADING {heading}")
-        block = None
-        for part in re.split(r"^## ", path.read_text(), flags=re.M)[1:]:
-            if part.splitlines()[0].strip() == heading:
-                block = part
-                break
-        if not block:
-            continue
-        in_block = False
-        for line in block.splitlines():
-            if line.startswith("source_terms:"):
-                in_block = True
+def expected_rows(entries: list[Entry], by_id: dict[str, Entry], errors: list[str],
+                  retired: set[str]) -> dict[str, Target]:
+    expected = {label: Target("retired", RETIRED) for label in retired}
+    for entry in entries:
+        definition = entry
+        if entry.redirect:
+            # A redirect is explicit, one hop, and backed by a name on the definition.
+            dest = by_id.get(entry.redirect)
+            if (not dest or dest.redirect or
+                    entry.names[0].casefold() not in {name.casefold() for name in dest.names}):
+                errors.append(f"INVALID_REDIRECT {entry.target.ref} -> {entry.redirect}")
                 continue
-            if in_block:
-                stripped = line.strip()
-                if stripped.startswith("- "):
-                    term = stripped[2:].strip().strip('"')
-                    if not has(term):
-                        errors.append(f"SUPPORT_REGISTRY_MISSING_SOURCE {term}")
-                elif stripped == "":
-                    continue
-                else:
-                    in_block = False
+            definition = dest
+        # An inventory spelling may also be a retired alias on its own entry.
+        retired_keys = {alias.casefold() for alias in entry.retired_aliases}
+        for label in entry.names + entry.source_terms:
+            target = definition.target
+            if label not in entry.names and label.casefold() in retired_keys:
+                target = Target("retired", RETIRED)
+            previous = expected.setdefault(label, target)
+            if previous != target:
+                errors.append(f"CONFLICTING_DEFINITIONS {label}: {previous} and {target}")
+    return expected
 
-    for _label, hits in by_label.items():
-        _status, file = hits[0]
-        if not (ROOT / file_of(file)).exists():
-            errors.append(f"SUPPORT_REGISTRY_MISSING_FILE {file}")
 
-    product_rows = registry_rows()
-    product_files: dict[str, set[str]] = {}
-    for label, _status, file in product_rows:
-        product_files.setdefault(label.strip().casefold(), set()).add(file_of(file))
-    support_files_by_label: dict[str, set[str]] = {}
-    for label, _status, file in rows:
-        support_files_by_label.setdefault(label.strip().casefold(), set()).add(file_of(file))
-
-    collisions: dict[str, tuple[set[str], set[str]]] = {}
-    for key, sfiles in support_files_by_label.items():
-        pfiles = product_files.get(key)
-        if pfiles and pfiles != sfiles:
-            collisions[key] = (pfiles, sfiles)
-
-    conflict_text = (LIB / "support" / "conflicts.md").read_text()
-    recorded: dict[str, tuple[str, str]] = {}
-    in_table = False
-    for line in conflict_text.splitlines():
-        if line.startswith("## Label collisions"):
-            in_table = True
+def check_registry(path: Path, expected: dict[str, Target], headings: set[str],
+                   errors: list[str], mirrors: dict[str, Target] | None = None) -> dict[str, Target]:
+    registry = path.relative_to(ROOT)
+    rows = {}
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line.startswith("|") or line in {"| Label | Status | File |", "| --- | --- | --- |"}:
             continue
-        if in_table and line.startswith("## "):
-            break
-        if not in_table or not line.startswith("|"):
+        match = re.fullmatch(r"\| ([^|]+) \| ([^|]+) \| `([^`]+)` \|", line)
+        if not match:
+            errors.append(f"REGISTRY_ROW {registry}: {line}")
             continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) < 3 or cells[0] in {"Label", "---"}:
-            continue
-        recorded[cells[0].casefold()] = (file_of(cells[1].strip("`")), file_of(cells[2].strip("`")))
+        label, status, ref = match.groups()
+        label = label.strip()
+        if label in rows:
+            errors.append(f"REGISTRY_DUP {registry} {label}: {rows[label]} and {ref}")
+        rows[label] = Target(status, ref)
+        wanted = expected.get(label)
+        if not wanted and mirrors:
+            wanted = mirrors.get(label)
+        context = f"{registry} {label}: {status} {ref}"
+        if not wanted:
+            errors.append(f"REGISTRY_UNKNOWN {context}")
+        elif status != wanted.status:
+            errors.append(f"REGISTRY_STATUS {context}; expected {wanted.status} {wanted.ref}")
+        if wanted and ref != wanted.ref:
+            errors.append(f"REGISTRY_DESTINATION {context}; expected {wanted.ref}")
+        file, sep, _ = ref.partition("#")
+        if not (ROOT / file).is_file():
+            errors.append(f"REGISTRY_MISSING_FILE {context}")
+        elif (sep or (wanted and wanted.status == "recognized")) and ref not in headings:
+            errors.append(f"REGISTRY_MISSING_HEADING {context}")
+    for label in sorted(expected.keys() - rows.keys()):
+        errors.append(f"REGISTRY_MISSING {registry} {label}: expected {expected[label]}")
+    print(f"{'support ' if path.parent.name == 'support' else ''}registry rows: {len(rows)}")
+    return rows
 
-    for key, (pfiles, sfiles) in collisions.items():
-        row = recorded.get(key)
-        if row is None:
-            errors.append(f"CONFLICT_UNLISTED {key}: product {pfiles} support {sfiles}")
-            continue
-        if row[0] not in pfiles or row[1] not in sfiles:
-            errors.append(f"CONFLICT_PATH {key}: row {row} product {pfiles} support {sfiles}")
+
+def check_collisions(product: dict[str, Target], support: dict[str, Target], errors: list[str]) -> None:
+    folded = {}
+    for rows in (product, support):
+        for label, target in rows.items():
+            key = label.casefold()
+            previous = folded.setdefault(key, target)
+            if target != previous:
+                errors.append(f"REGISTRY_AMBIGUOUS {key}: {previous} and {target}")
+
+    # An unresolved cross-team collision must also have an accurate conflict record.
+    text = (LIB / "support" / "conflicts.md").read_text()
+    table = text.partition("## Label collisions")[2].partition("\n## ")[0]
+    recorded = {}
+    for label, first, second in re.findall(r"^\| ([^|]+) \| `([^`]+)` \| `([^`]+)` \|", table, re.M):
+        recorded[label.casefold()] = (first, second)
+    product_refs = {label.casefold(): target.ref for label, target in product.items()}
+    support_refs = {label.casefold(): target.ref for label, target in support.items()}
+    for key in product_refs.keys() & support_refs.keys():
+        pair = product_refs[key], support_refs[key]
+        if pair[0] != pair[1]:
+            if key not in recorded:
+                errors.append(f"CONFLICT_UNLISTED {key}: {pair}")
+            elif recorded.pop(key) != pair:
+                errors.append(f"CONFLICT_PATH {key}: expected {pair}")
     for key in recorded:
-        if key not in collisions:
-            errors.append(f"CONFLICT_STALE {key}")
+        errors.append(f"CONFLICT_STALE {key}: {recorded[key]}")
 
 
 def main() -> int:
-    errors: list[str] = []
+    errors = []
+    product = vocabulary([LIB, LIB / "data-eng"], errors)
+    support = vocabulary([LIB / "support"], errors)
+    by_id = {}
+    headings = set()
+    for entry in product + support:
+        if entry.id in by_id:
+            errors.append(f"DUP_ID {entry.id}: {by_id[entry.id].target.ref} and {entry.target.ref}")
+        by_id[entry.id] = entry
+        if entry.target.status == "recognized":
+            headings.add(entry.target.ref)
 
-    sources = bullets(ROOT / "terms" / "term-list-data-engineering.md") + bullets(
-        ROOT / "terms" / "term-list-ai-agent-team.md"
-    )
-    unique = list(dict.fromkeys(sources))
-    owners = claimed()
-    missing = [term for term in unique if term not in owners]
-    dupes = {term: paths for term, paths in owners.items() if len(paths) > 1}
-    unknown = [term for term in owners if term not in set(unique)]
-    print(f"source bullets: {len(sources)} unique: {len(unique)}")
-    print(f"claimed: {len(owners)} missing: {len(missing)} dupes: {len(dupes)} unknown: {len(unknown)}")
-    if missing:
-        errors.append("MISSING")
-        errors.extend(f"- {term}" for term in missing)
-    if dupes:
-        errors.append("DUPES")
-        errors.extend(f"- {term}: {paths}" for term, paths in dupes.items())
-    if unknown:
-        errors.append("UNKNOWN")
-        errors.extend(f"- {term}" for term in unknown)
+    claims = check_sources(product, ["data-engineering", "ai-agent-team"], errors)
+    check_sources(support, ["on-call-support"], errors, claims)
+    product_expected = expected_rows(product, by_id, errors, retired_labels(by_id, errors))
+    support_expected = expected_rows(support, by_id, errors, set())
 
-    # In-force shape
-    inforce_ids = set()
-    for path in vocab_files("in-force"):
-        fm, body = parse_front_matter(path.read_text())
-        if fm is None:
-            errors.append(f"NO_FRONTMATTER {path.name}")
-            continue
-        for key in REQUIRED_KEYS:
-            if key not in fm:
-                errors.append(f"MISSING_KEY {path.name} {key}")
-        if fm.get("id") != path.stem:
-            errors.append(f"ID_NE_STEM {path.name} id={fm.get('id')}")
-        if fm.get("status") != "in-force":
-            errors.append(f"STATUS {path.name}")
-        inforce_ids.add(path.stem)
-        headings = re.findall(r"^## (.+)$", body, re.M)
-        for section in REQUIRED_SECTIONS:
-            if section not in headings:
-                errors.append(f"MISSING_SECTION {path.name} {section}")
-
-    # Recognized ids
-    seen_ids: dict[str, str] = {}
-    for path, heading, rid in recognized_entries():
-        if not rid:
-            errors.append(f"NO_RECOGNIZED_ID {path.name} #{heading}")
-            continue
-        if rid in seen_ids:
-            errors.append(f"DUP_RECOGNIZED_ID {rid}: {seen_ids[rid]} and {path.name}#{heading}")
-        seen_ids[rid] = f"{path.name}#{heading}"
-        if rid in inforce_ids:
-            errors.append(f"ID_OVERLAP {rid}")
-
-    # Registry lookup
-    rows = registry_rows()
-    by_label: dict[str, list[tuple[str, str]]] = {}
-    for label, status, file in rows:
-        by_label.setdefault(label.strip(), []).append((status, file))
-    print(f"registry rows: {len(rows)}")
-    for label, hits in by_label.items():
-        if len(hits) > 1:
-            errors.append(f"REGISTRY_DUP {label}: {hits}")
-
-    def has(label: str) -> bool:
-        return label in by_label
-
-    for path in vocab_files("in-force"):
-        fm, _ = parse_front_matter(path.read_text())
-        if not fm:
-            continue
-        label = str(fm.get("label", ""))
-        if not has(label):
-            errors.append(f"REGISTRY_MISSING_LABEL {label}")
-        for alias in fm.get("aliases") or []:
-            if not has(str(alias)):
-                errors.append(f"REGISTRY_MISSING_ALIAS {alias} ({path.name})")
-        for term in fm.get("source_terms") or []:
-            if not has(str(term)):
-                errors.append(f"REGISTRY_MISSING_SOURCE {term} ({path.name})")
-
-    for path, heading, _rid in recognized_entries():
-        if not has(heading):
-            errors.append(f"REGISTRY_MISSING_HEADING {heading}")
-        text = path.read_text()
-        block = None
-        for part in re.split(r"^## ", text, flags=re.M)[1:]:
-            if part.splitlines()[0].strip() == heading:
-                block = part
-                break
-        if not block:
-            continue
-        in_block = False
-        for line in block.splitlines():
-            if line.startswith("source_terms:"):
-                in_block = True
-                continue
-            if in_block:
-                stripped = line.strip()
-                if stripped.startswith("- "):
-                    term = stripped[2:].strip().strip('"')
-                    if not has(term):
-                        errors.append(f"REGISTRY_MISSING_SOURCE {term} ({path.name})")
-                elif stripped == "":
-                    continue
-                else:
-                    in_block = False
-
-    for key in RETIRED_LOOKUP:
-        hits = by_label.get(key)
-        if not hits:
-            errors.append(f"REGISTRY_MISSING_RETIRED {key}")
-        elif hits[0][0] != "retired":
-            errors.append(f"REGISTRY_RETIRED_STATUS {key}: {hits}")
-
-    for label, hits in by_label.items():
-        status, file = hits[0]
-        target = file.split("#", 1)[0]
-        if not (ROOT / target).exists():
-            errors.append(f"REGISTRY_MISSING_FILE {label} {file}")
-
-    product_recognized_ids = set(seen_ids)
-    check_support(errors, inforce_ids, product_recognized_ids)
-
+    # The product index also publishes selected names from support scope notes.
+    mirrors = {name: entry.target for entry in support if entry.target.status == "in-force"
+               for name in entry.names}
+    product_rows = check_registry(LIB / "registry.md", product_expected, headings, errors, mirrors)
+    support_rows = check_registry(LIB / "support" / "registry.md", support_expected, headings, errors)
+    check_collisions(product_rows, support_rows, errors)
     if errors:
         print("\nERRORS")
-        for item in errors:
-            print(item)
+        print(*errors, sep="\n")
         return 1
     print("shape, ids, and registry lookup: ok")
     return 0

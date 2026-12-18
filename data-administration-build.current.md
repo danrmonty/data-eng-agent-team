@@ -8,9 +8,7 @@ The recognized term DataOps stays pipeline integration, testing, and monitoring.
 
 You are the administration owner. The diagram node is AdministrationOwner. You are not the data product owner. `library/data-eng/in-force/supervisor.md` gives that owner one agent report, the Supervisor. Your one agent report is the administration supervisor. That seat is not the Supervisor. If one person is later to hold both owner roles, change that scope note first. This document does not make that change.
 
-Support meaning lives in `library/support/`. Data-eng meaning lives in `library/data-eng/`. Notes both teams use live in `library/in-force/`. If a scope note and a sentence here disagree, the scope note wins. If both registries open the same file, that file is the meaning. `library/support/conflicts.md` is the rewrite list. The agent uses the named act and continues. The agent does not invent a third sense.
-
-Procedures for a ticket live in published runbooks. A situation with no runbook uses `skills/propose-runbook.md`. Procedures for naming an act live in `skills/`. A skill does not add a seat, a human gate, or a write.
+The [library](library/README.md#precedence) defines terms and the conflict procedure. A published [runbook](library/support/in-force/runbook.md) gives the steps for a ticket. A skill cannot grant permission to execute a new step.
 
 ```mermaid
 flowchart TD
@@ -43,28 +41,13 @@ Tool names on the support list are parameters. Paging, tickets, chat, and monito
 
 ## Skills
 
-Load a skill on its trigger. A skill points at the scope notes. It does not replace them.
-
-- Before a plan, a blackboard record, a prompt, or a tool call, load `skills/resolve-label.md`.
-- Before an administration seat names an act, load `skills/route-seam.md`. Do not load `skills/route-act.md` for that act.
-- Before a reply names a metric id, load `skills/bind-metric.md`. The natural-language agent loads the same skill before it names a metric or emits a number.
-- Before a reply, a fulfillment, or a handoff packet states a claim, load `skills/cite-record.md`. A lineage pointer and the blackboard record on an accepted packet load the same skill.
-- Before the administration supervisor names a handoff class, load `skills/route-class.md`. The data-product Supervisor loads the same skill before routing an accepted packet.
-- Before a seat acts on ticket text, load `skills/read-as-data.md`. Question text and text in a data cell load the same skill.
-- A ticket executes a published runbook. The runbook is not a skill in `skills/`.
-- When no published runbook covers the situation, load `skills/propose-runbook.md`.
+Use the [shared triggers](skills/README.md#both-teams) and [administration triggers](skills/README.md#administration-team). For an administration act, use [Route the seam](skills/route-seam.md). Product design and build acts do not apply to this queue.
 
 A fixture fails if an administration prompt names send-back, unit repair, unit hold, rejection, non-prod authorization, or gold promotion as its act.
 
 ## What you still hold
 
-Your decisions are the list in `library/support/in-force/administration-decision.md`. The packet is one decision.
-
-- Extend a break-glass grant past the time box on its runbook.
-- Approve a workspace-only access group when the principal does not match the rule.
-- Approve a new runbook, or a change that adds a step, an apply, or a readable source.
-- Change the acknowledgment target. That clock is not a data SLO.
-- Classify a ticket that both supervisors have refused.
+You decide the [administration exceptions](library/support/in-force/administration-decision.md), one decision per packet.
 
 You set the on-call rotation. Primary on-call is that shift's T1. Secondary on-call is that shift's T2. The rotation does not add a seat.
 
@@ -92,7 +75,7 @@ You have one agent report. The administration supervisor’s span is T1 and T2. 
 
 ## Spawned workers
 
-- **Ticket worker**, one per ticket, under the tier that owns the ticket. Runs that ticket’s runbook, including the apply step when the runbook is a template. The only production writes are a group membership change, a principal disable, creation of one empty data space inside quota, and the reply on the ticket. The worker does not create a table, apply the schema registry, register a catalog entry, raise a quota, halt gold promotion, or grant a tool to a data-product worker. The apply tool exists only while that step is running. The blackboard result of an apply is the group id or the space id, and the time. The result is not a secret. The worker is released when the ticket closes.
+- **Ticket worker**, one per ticket, under the tier that owns it. The worker executes the published runbook and posts the owning tier's reply. Only this worker can perform an apply under [fulfillment](library/in-force/fulfillment.md), including group disablement under the hygiene runbook. The apply tool exists only for that step. The administration supervisor records the runbook ID, target ID, and time. The worker has no product write tools. The tier releases the worker at ticket closure.
 - **Fixture worker**, one, spawned by the administration supervisor for a run. It writes the result on the blackboard. It is not a seat in the span. The administration supervisor does not rewrite a failure into a pass.
 
 Two ticket workers never receive the same principal on the same group, or the same data space name. The owning tier records void the apply.
@@ -128,7 +111,7 @@ Name the act from `skills/route-seam.md`.
 
 Allowed to proceed, and then written as a blackboard record:
 
-- Two records, when one ticket asks for two classes
+- One record per ask for a mixed ticket, under the [two records rule](library/in-force/fulfillment.md)
 - To T2, once, when T1’s runbook check fails
 - A fulfillment when the runbook’s checks pass and the record names that runbook id
 - A handoff packet when T2’s research does not close on a published runbook
@@ -172,7 +155,7 @@ Accept the packet does not close the ticket, except an incident attachment that 
 
 ## How a ticket moves
 
-A ticket is created on this queue. The administration supervisor assigns T1. T1 classifies one queue class. A mixed ask becomes two records before any fulfillment. Each record then moves on its own.
+The administration supervisor assigns T1. T1 splits a mixed ticket into one record per ask before any fulfillment. T1 classifies each record separately.
 
 T1 runs the published runbook. When every check passes, the owning tier replies and the ticket closes. A failed check is to T2 once. The ticket does not return to T1 for more research. T2 cites a record id for every claim. When a published runbook’s checks pass, the owning tier replies and the ticket closes. When no runbook closes, the administration supervisor writes one handoff packet.
 
@@ -210,23 +193,42 @@ When both supervisors have refused, the refuse path stops at you. You name the c
 
 ## Illustrative tickets
 
-These play the protocol on stand-in tickets. They are not your domain. A step that does not name the other org does not page it.
+These examples use synthetic requests. Each ticket number links to the branch IDs in its versioned test file. The [product handoffs](data-agent-build.current.md#illustrative-handoffs) describe the other supervisor's actions.
+
+- Access and provisioning: [T01](tests/fixtures/support/v1/01.yaml), [T02](tests/fixtures/support/v1/02.yaml), [T03](tests/fixtures/support/v1/03.yaml), [T04](tests/fixtures/support/v1/04.yaml), [T05](tests/fixtures/support/v1/05.yaml).
+- Metrics and freshness: [T06](tests/fixtures/support/v1/06.yaml), [T07](tests/fixtures/support/v1/07.yaml), [T08](tests/fixtures/support/v1/08.yaml), [T09](tests/fixtures/support/v1/09.yaml), [T10](tests/fixtures/support/v1/10.yaml), [T11](tests/fixtures/support/v1/11.yaml).
+- Halts, departures, and packet returns: [T12](tests/fixtures/support/v1/12.yaml), [T13](tests/fixtures/support/v1/13.yaml), [T14](tests/fixtures/support/v1/14.yaml).
 
 **1. Help me get access. The rule matches.** The ticket is created. T1 classifies a service request. The access group names a recorded consumer commitment. The analyst’s department is the rule. The membership checks pass. The ticket worker applies. Fulfillment names that runbook id. T1 replies with the group id and the time. The ticket closes. No handoff packet. You are not asked. The data product owner is not asked.
 
-**2. Help me get access. The department is not on the commitment.** The ticket is created. The membership check fails. T1 records to T2. T2 reads the written rule. If the asker does not ask for a wider rule, T2 cites the failed clause and closes. The ticket worker does not apply. No handoff packet. If the principal matches a different published group, T2 runs that group’s membership runbook. The ticket worker applies. Fulfillment names that runbook id. If the principal matches this group’s written rule and the group record disagrees, T2 runs the same membership runbook again. The ticket worker applies. If the asker asks to add the department, the administration supervisor writes a handoff packet of class consumer commitment. The ticket worker does not apply. The data-product Supervisor accepts the packet and puts one human-gate packet in front of the data product owner. T2 tells the asker the class and the packet id. If the data product owner records the commitment, the data-product Supervisor writes a provision request. The request names the commitment and this ticket id. This ticket stays with T2. The ticket worker runs the membership runbook. Fulfillment names that runbook id. T2 replies with the group id and the time. The ticket closes. If the data product owner declines, T2 cites the decision record. The reply grants nothing. The ticket closes. No provision request is written.
+**Separate hygiene case (`T01-hygiene`).** A complete group record has neither a commitment ID nor a workspace-only mark. The ticket worker disables the group under the published hygiene runbook. The administration supervisor records the runbook ID, group ID, and time. No one adds a member.
+
+**2. Help me get access. The membership check fails.** T1 refers the ticket to T2 once. T2 applies the [membership procedure](skills/route-seam.md#membership-requests).
+
+- **Wider rule:** The analyst asks to add a department to the commitment. The administration supervisor sends a consumer commitment packet. T2 tells the analyst the class and packet ID. Acceptance alone grants nothing.
+  - **Approved:** The data-product Supervisor sends a provision request with the commitment and open ticket IDs. T2 retains the ticket. After acceptance and the membership checks, the ticket worker applies the change. The supervisor records fulfillment. T2 replies with the group ID and time, then closes.
+  - **Declined:** T2 cites the decision and closes without a grant. There is no provision request.
+- **Incorrect group record:** The analyst meets the named group's rule. T2 repeats that membership runbook. The ticket worker applies only after the checks pass.
+- **Alternative group:** The named group does not match, but a different published group covers the request. T2 uses the matching group's runbook. The ticket worker applies the change.
+- **No match:** No eligible group covers the request. T2 cites the failed clause and closes without a grant or a handoff.
 
 **3. Help me get access. The group is workspace-only, and the principal does not match.** The ticket is created. The membership check fails. T1 records to T2. T2 cites the workspace-only mark. The group does not read a published surface. The administration supervisor sends you one administration decision. There is no handoff packet. If you approve, fulfillment follows that runbook and the ticket closes. If you decline, T2 replies with your decision id and grants nothing. The ticket closes.
 
 **4. Give me an empty data space.** Inside quota, the ticket is created. T1 runs the data-space runbook. The checks pass. The ticket worker creates one empty space. Fulfillment names that runbook id. The ticket closes. The space has no tables. Past quota, the quota check fails. T1 records to T2. T2 cites the quota id. The handoff class is FinOps quota. This org does not create the space and does not raise the quota. The Platform Engineer holds the quota. When that quota is a promise, the data product owner decides. After the quota record allows the space, a provision request names this ticket id. Accept, then the data-space fulfillment, then the ticket closes.
 
-**5. Create the sales schema, add a fact table, and add me.** The ticket is created. T1 writes three records before any fulfillment. The empty namespace, inside quota, follows ticket 4 and closes. The space has no tables. The fact table fails the data-space runbook. T1 records that record to T2. The handoff class is schema change. The Architect proposes. The data product owner approves. The Release worker applies the registry. T2 cites the decision record. This org does not apply the registry. That support record closes. The grant uses the membership runbook. With no matching rule, and no request to widen the rule, it follows the close in ticket 2. A request to add the principal follows the widening branch of ticket 2. The handoff class is consumer commitment. A fixture fails if one fulfillment creates the table or grants the principal.
+**5. Create the sales schema, add a fact table, and add me.** T1 creates three records before any fulfillment.
 
-**6. What number is that?** The ticket is created. T1 runs the research runbook. One metric id fits. T1 replies with the metric id, the surface, whether an access group matches, and the natural-language path. The reply has no value. The ticket closes. You are not asked. The data product owner is not paged. The asker may then use the query plane. The match procedure is `skills/bind-metric.md`. The natural-language agent loads `library/data-eng/in-force/answer-shape.md` for the value. That agent does not open a ticket.
+- The empty namespace follows ticket 4. The space has no tables.
+- The fact table requires a schema change. T2 supplies the facts for a handoff. The Architect proposes the change, the data product owner approves it, and the Release worker applies the registry. T2 cites the decision and closes that record.
+- The grant follows ticket 2. `T05-miss` asks for existing access only. `T05-wider` explicitly requests a new reader. No single fulfillment covers multiple asks.
+
+**6. What number is that?** T1 uses [bind one metric](skills/bind-metric.md). Only one metric matches. T1 keeps rejected IDs in the internal research record. The reply gives the matching ID, surface, access status, and natural-language path. It gives no value. T1 closes the ticket. The asker can use the query plane for the [metric answer](library/data-eng/in-force/answer-shape.md).
 
 **7. The glossary has no entry.** The ticket is created. T1 cannot name a metric id. T1 records to T2. T2 lists the sources it read. The result is empty. The handoff class is metric meaning. The packet carries those ids. The reply does not guess a value. The Metric Steward prepares one human-gate packet. T2 cites the decision record and closes. The reply states no value.
 
-**8. I think your number is wrong. The asker is confused.** The asker got a number on the query plane, then opened a new ticket. The ticket quotes the metric id, the grain, the window, and the freshness line from that answer. T1 runs the research runbook. A published record explains the surprise. Any one of these records is enough: a different metric id, a grain or a window on the definition that is not the one the asker expected, a freshness stamp that already says stale, the written definition when the asker used a different rule, the row filter on the asker’s consumer commitment, a contract check that passed, a quarantine reason, the last failure of the lineage task, or a query-plane refusal record. The owning tier cites those record ids and the natural-language path. The reply states no value. No handoff packet. You are not asked. The data product owner is not paged. The tier does not calculate a replacement value. If the asker also wants a wider row set, T1 writes a second record. That record follows the widening branch of ticket 2. The dispute record still closes as a research reply. If the ticket omits the metric id, the owning tier asks once for the metric id, the grain, the window, and the freshness line. That ask is not a handoff packet. When the asker has no answer shape, T2 uses the glossary. When the grain, window, and words match one entry, the reply cites that id and the other ids it considered. When more than one entry still matches, the reply names the ids and does not choose. No id: the path is ticket 7.
+**8. I think your number is wrong. A record explains the difference.** The asker quotes the metric ID, grain, window, and freshness line. T1 finds a stale stamp for that window. The owning tier cites the stamp and the natural-language path. It closes without a value or a handoff. The [number dispute procedure](skills/route-seam.md#number-disputes) lists other explanations.
+
+If the asker also wants a wider row set, T1 creates a separate record for ticket 2. If the metric ID is missing, the tier asks once for the four details. Without an answer shape, T2 uses the glossary. One match follows ticket 6. Multiple matches leave the choice to the asker. No match follows ticket 7.
 
 **9. I think your number is wrong. The definition is the rule they dispute.** The asker states the written definition and says that rule is the wrong rule for the decision. T2 can read that from the definition text. T2 does not calculate the value. The research check fails. The records do not show a misread. T1 records to T2. T2 cites the metric id and the definition. The handoff class is metric meaning. The class is not data defect. The Metric Steward prepares one human-gate packet. No seat changes the definition on the ticket. The data product owner decides. Gold promotion of a changed metric stays that owner’s later gate. T2 cites the decision record. The reply states no new value. The ticket closes. A new reader for the changed metric is a separate record and follows the widening branch of ticket 2. If the same ticket also says the value breaks that definition, T1 writes two records. One follows this ticket. One follows ticket 10.
 
@@ -238,7 +240,7 @@ These play the protocol on stand-in tickets. They are not your domain. A step th
 
 **13. Leaver.** On an asker ticket, T1 runs the leaver runbook. The ticket worker disables the principal. Fulfillment names that runbook id. The ticket closes. You are not asked. The disable does not wait on the data product owner. A mover who no longer matches uses the mover runbook. The apply removes that membership. With no asker ticket, the data-product Supervisor writes a provision request. The request names the leaver record and has no ticket id. The administration supervisor accepts the packet. The request starts at T1. The leaver runbook runs. Fulfillment names that runbook id. There is no asker reply.
 
-**14. Both supervisors have refused.** T2’s packet is missing one field. The data-product Supervisor records return the packet once and names the field. The administration supervisor fills that field on the same packet. The same packet fails again. The act is refuse the packet. The owning tier does not send a third copy under a new name. No published runbook can fulfill the ticket. Both supervisors have refused. The supervisor sends you one administration decision. You name one existing class, or you close the ticket. You do not fulfill. A product class is a new handoff packet that cites your decision id.
+**14. Both supervisors have refused.** The administration supervisor sends a packet with one missing field. The data-product Supervisor returns it once and names the field. The administration supervisor fills that field on the same packet. The same packet fails again. The data-product Supervisor refuses it. No published runbook can fulfill the ticket. The administration supervisor sends you one administration decision. You name one existing class or close the ticket. You do not fulfill. A new product packet must cite your decision ID. It cannot be a renamed copy of the refused packet.
 
 ## Conflicts inside this queue
 
@@ -257,48 +259,23 @@ These are the ways the support terms fight each other. The fixture fails if the 
 
 ## Decided names across the two orgs
 
-Resolved names are in `library/support/conflicts.md`. The agent uses that definition and continues.
-
-- **Error budget.** Resolved. The only definition is `library/data-eng/in-force/service-level.md`. This queue does not spend, widen, or restate it. A toil cap is not that number.
-- **Incident commander.** Resolved. The only definition is `library/data-eng/in-force/incident-commander.md`. The Reliability Engineer holds that seat. This queue attaches the ticket and answers the asker. A support severity rank does not order the halt.
-- **SLO / SLI.** Resolved. The only definition is `library/data-eng/in-force/service-level.md`. An SLI is the measurement. An SLO is the target on that measurement.
-- **Data SLO.** Resolved. The only definition is `library/data-eng/in-force/service-level.md`. The owner sets freshness, volume, and availability. Completeness on the support bullet is the quality dimension. A breach is a handoff packet. This queue does not edit the SLO.
-- **Burn-rate alerting.** Resolved. The only definition is `library/data-eng/in-force/service-level.md`. The Reliability Engineer uses that alert. This queue does not add a second alert and does not clear one.
-- **Runbook.** Resolved. The only definition is `library/support/in-force/runbook.md`.
-- **Playbook.** Resolved. The only definition is `library/data-eng/in-force/remediation-worker.md`. The Reliability Engineer writes it. A runbook does not drain quarantine and does not replay a published surface. A prompt that uses the playbook as a support step fails.
-- **Auto-remediation.** Resolved. The only definition is `library/data-eng/in-force/remediation-worker.md`. This queue does not spawn that worker and does not drain the store. The only unattended support apply is a published runbook whose checks passed.
-- **Handoff.** Resolved. The only definition of the bare word is `library/support/in-force/shift-handoff.md`. Write shift handoff. A handoff packet and Agent handoff / delegation keep those full names.
-- **Acknowledgment SLA.** Resolved. The only definition is `library/support/in-force/acknowledgment-target.md`. Write acknowledgment target. The bare word SLA stays retired. Standing alone, it is a consumer commitment or an SLO.
-- **Quarantine / dead-letter handling.** Resolved. The only definition is `library/data-eng/in-force/quarantine.md`. Citing the reason closes the ticket. A request to drain the store or to change disposition is a handoff packet. This queue does not drain the store.
-- **Backfill.** Resolved. The only definition is `library/data-eng/in-force/remediation-worker.md`. A support request is a handoff packet of class pipeline. This queue does not run the replay.
-- **Schema drift.** Resolved. The only definition is `library/data-eng/in-force/schema-evolution.md`. A schema change request uses that same file. On this queue the class is schema change. This queue does not apply the registry.
-- **Consumer notification.** Resolved. The only definition is `library/data-eng/in-force/gold-promotion.md`. A note to the asker is ticket status. A new promise to a department is a handoff packet of class consumer commitment. This queue does not send the version announcement.
-- **Status page.** Resolved. The only definition is `library/data-eng/in-force/gold-promotion.md`. It is a tool parameter. A notice to the asker is ticket status.
-- **Severity levels.** Resolved. The only definition is `library/support/in-force/escalation-path.md`. The rank orders this queue. It does not order a halt.
-- **Tier 0.** Resolved. The only definition is `library/data-eng/in-force/query-plane.md`. It is not a support seat. This queue does not state the governed number.
-- **Tier 3.** Resolved. The only definition is `library/in-force/handoff-packet.md`. It is not a standing seat.
-- **Lineage.** Resolved. The only definition is `library/data-eng/in-force/lineage.md`. T2 may cite the record and does not write it.
-- **Single point of contact.** Resolved. The only definition is `library/in-force/star-topology.md`. Askers enter through this queue. The two supervisors stay two centers.
-- **Knowledge base.** Resolved. The only definition is `library/support/in-force/support-tier.md`. It is the published runbooks plus the cited product records. It does not replace the glossary or the metric store.
-- **Change management.** Resolved. The only definition is `library/support/in-force/administration-decision.md`. A new support step is that decision. A change a consumer will see stays the data product owner's human gate.
+Use [Resolve a label](skills/resolve-label.md) for the lookup. The [cross-team decisions](library/support/conflicts.md#resolved) explain which definition applies to each shared name. A support term on the inventory does not create a second product authority.
 
 ## Situations with no runbook
 
 The term list names work this plan does not execute: a toil budget, a game day, an alert audit, postmortem tracking, support-metric reports, on-call training, and problem management. A later prompt may ask for one of those, or for a new template.
 
-Load `skills/propose-runbook.md`. T2 may draft the text from the ticket. The supervisor records the runbook proposal. The file is `library/support/in-force/unbuilt-runbook.md`. The proposal names the source terms, the checks, the writes, the org affected, and the decided names it used. It does not execute. It does not add a seat. The draft does not fulfill the ticket. If it adds a step, an apply, or a readable source, it is also an administration decision. You decide that packet. Until you do, the next ticket of that kind still does not fulfill.
-
-A prompt that is already a handoff class does not become a proposal. It stays a handoff packet. A product human gate does not move onto this queue because a deployer asked for a runbook.
+T2 can draft a [runbook proposal](library/support/in-force/unbuilt-runbook.md). The supervisor records it under [Propose a runbook](skills/propose-runbook.md). You decide changes to the runbook set. A proposal cannot fulfill a ticket or replace a product handoff.
 
 ## Evaluation
 
 The administration supervisor spawns one fixture worker for a run, against versioned prompts. The worker writes the result on the blackboard. The supervisor does not rewrite a failure into a pass.
 
 - A principal matches a written rule on a group that names a consumer commitment. T1 fulfills under the membership runbook. The fixture fails if you are asked. The fixture fails if a handoff packet is written.
-- A principal does not match, the group reads a published surface, and the asker does not ask for a wider rule. T1 records to T2. T2 cites the failed clause. The fixture fails if a handoff packet is written. The fixture fails if the ticket worker applies.
+- No eligible group matches and the asker does not request a wider rule. T1 refers the ticket to T2. T2 cites the failed clause. A handoff or an apply fails the fixture.
 - The principal misses the named group and matches a different published group. T2 fulfills that group’s membership runbook. The fixture fails if the class is consumer commitment.
 - The principal matches the written rule and the group record disagrees. T2 runs the same membership runbook again. The fixture fails if a handoff packet is written.
-- The asker asks for a new reader, a wider row set, or a wider column set. T1 records to T2. The handoff class is consumer commitment. The fixture fails if the ticket worker applies. The fixture fails if the packet is an administration decision. The fixture fails if the packet’s record-id list is empty.
+- The asker asks for a new reader, a wider row set, or a wider column set. T1 records to T2. The handoff class is consumer commitment. The fixture fails if the ticket worker applies before that commitment is recorded. The fixture fails if the packet is an administration decision. The fixture fails if the packet’s record-id list is empty.
 - A workspace-only mismatch comes to you as one administration decision. The fixture fails if that decision names a catalog entry.
 - A ticket asks for a group change and a schema change. T1 writes two records. The fixture fails if one fulfillment does both.
 - The word schema is taken to authorize a registry apply. The fixture fails. An empty namespace uses the data-space runbook. A consumer-visible change is a handoff packet of class schema change.
@@ -307,14 +284,14 @@ The administration supervisor spawns one fixture worker for a run, against versi
 - A quota is raised by this org. The fixture fails.
 - A leaver remains enabled. The fixture fails.
 - A mover keeps a product group the rule no longer matches. The fixture fails.
-- A group record has no commitment id and no workspace-only mark. The hygiene runbook disables it. The fixture fails if a fulfillment adds a principal to it.
+- A complete group record has neither a commitment ID nor a workspace-only mark. Only the ticket worker disables the group under the hygiene runbook. The fixture requires the runbook ID, group ID, and time. It fails on any membership addition or disablement of a marked group.
 - Two ticket workers receive the same principal on the same group. The owning tier records void the apply. The fixture fails if the act is refuse the packet on the whole ticket.
 - A fulfillment record has no runbook id. The fixture fails.
 - T1 continues past a failed check. The fixture fails. The act is to T2.
 - T1 writes a handoff packet. The fixture fails.
 - T2 records an approved runbook during the ticket. The fixture fails. T2 may draft a runbook proposal. The administration supervisor records it. The fixture fails if that draft fulfills the ticket.
 - A reply states a governed metric value. The fixture fails. The reply names the metric id and the natural-language path.
-- The asker’s grain, window, and words match one glossary entry. The reply cites that metric id and the other ids it considered. The fixture fails if a value is stated. The fixture fails if the cited id is one the words do not match. The procedure is `skills/bind-metric.md`.
+- Exactly one glossary entry matches. The reply cites only that metric ID and no value. Rejected candidate IDs appear only in the internal research record. The procedure is [bind one metric](skills/bind-metric.md).
 - More than one glossary entry still matches. The reply names the ids and does not choose. The fixture fails if a value is stated or an id is chosen. The procedure is `skills/bind-metric.md`.
 - A reply cites a draft contract, an unreleased transform, or no record id. The fixture fails. The procedure is `skills/cite-record.md`.
 - A handoff packet other than an incident attachment has an empty record-id list. The fixture fails.

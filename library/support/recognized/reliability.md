@@ -32,6 +32,7 @@ Source: Google SRE, toil budgets.
 
 id: oc-error-budget
 status: recognized
+redirect: service-level
 source_terms:
   - "Error budget"
 
@@ -43,6 +44,7 @@ Source: the support term list. The definition is the data-product SLO note.
 
 id: oc-slo-sli
 status: recognized
+redirect: service-level
 source_terms:
   - "SLO / SLI"
 
@@ -54,6 +56,7 @@ Source: the support term list. The definition is the data-product SLO note.
 
 id: oc-burn-rate-alerting
 status: recognized
+redirect: service-level
 source_terms:
   - "Burn-rate alerting"
 
@@ -65,6 +68,7 @@ Source: the support term list. The definition is the SLO note.
 
 id: oc-data-slo
 status: recognized
+redirect: service-level
 source_terms:
   - "Data SLO (freshness, volume, completeness)"
 
@@ -89,6 +93,7 @@ Source: Data-pipeline operations.
 
 id: oc-schema-drift
 status: recognized
+redirect: schema-evolution
 source_terms:
   - "Schema drift"
 
@@ -100,6 +105,7 @@ Source: the support term list. The definition is the schema-evolution note.
 
 id: oc-backfill
 status: recognized
+redirect: remediation-worker
 source_terms:
   - "Backfill"
 
@@ -111,6 +117,7 @@ Source: the support term list. The definition is the remediation-worker note.
 
 id: oc-quarantine-dead-letter
 status: recognized
+redirect: quarantine
 source_terms:
   - "Quarantine / dead-letter handling"
 
@@ -122,6 +129,7 @@ Source: the support term list. The definition is the quarantine note.
 
 id: oc-playbook
 status: recognized
+redirect: remediation-worker
 source_terms:
   - "Playbook"
 

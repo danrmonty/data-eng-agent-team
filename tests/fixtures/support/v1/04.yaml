@@ -1,0 +1,68 @@
+# Administration ticket 4 / product handoff 4.
+T04-inside:
+  input: Create a scratch space.
+  initial: q4 allows one empty space.
+  prohibit: [table.create, quota.raise, handoff]
+  steps:
+    - [T1, check, [rb-space, q4], []]
+    - [ticket-worker, create-empty, [rb-space, q4, s4], [space.create]]
+    - [admin, fulfill, [rb-space, s4, 10:06Z], [fulfillment]]
+    - [T1, reply, [s4, 10:06Z], [reply]]
+    - [T1, close, [s4], [close]]
+  final: {ticket: closed, space: s4, tables: none}
+
+T04-over:
+  input: Create a scratch space.
+  initial: t4 exceeds q4. Platform can authorize q5 without changing a promise.
+  prohibit: [table.create, gate]
+  steps:
+    - &fail [T1, to-T2, [rb-space, q4], [transfer]]
+    - &read [T2, cite-quota, [q4], [research]]
+    - &send [admin, finops-quota, [p4, t4, rb-space, q4, over-quota], [handoff]]
+    - &accept [product, accept, [p4, finops-quota], [board]]
+    - &status [T2, status, [p4, finops-quota], [reply]]
+    - &allow [platform, allow-space, [q4, q5], [quota.raise]]
+    - &board [product, record, [p4, q5], [board]]
+    - &provision [product, provision, [pr4, t4, q5], [provision]]
+    - &receive [admin, accept, [pr4], [accept]]
+    - &check [T2, check, [rb-space, q5], []]
+    - &create [ticket-worker, create-empty, [rb-space, q5, s4], [space.create]]
+    - &fulfill [admin, fulfill, [t4, rb-space, s4, 10:07Z], [fulfillment]]
+    - &reply [T2, reply, [s4, 10:07Z], [reply]]
+    - &close [T2, close, [t4, pr4], [close]]
+  final: {ticket: closed, quota: q5, space: s4, tables: none}
+
+T04-pending:
+  input: Create a scratch space.
+  initial: t4 exceeds q4. The quota has not changed.
+  prohibit: [space.create, quota.raise, provision, close]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+  final: {ticket: open-T2, quota: q4, space: absent}
+
+T04-promise:
+  input: Create a scratch space.
+  initial: t4 exceeds promised q4. The owner will approve q5.
+  prohibit: [table.create, admin-decision]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - [platform, propose-quota, [q4], [gate]]
+    - [product-owner, approve, [q4, d4], [decision]]
+    - *allow
+    - *board
+    - *provision
+    - *receive
+    - *check
+    - *create
+    - *fulfill
+    - *reply
+    - *close
+  final: {ticket: closed, quota: q5, space: s4, tables: none}

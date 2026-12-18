@@ -1,0 +1,79 @@
+# Administration ticket 10 / product handoff 10. Other explanations: T08 and T11.
+T10-passed:
+  input: Returns contradict the contract.
+  initial: Released contract k10 already has a passed check pass10 explaining m10.
+  prohibit: [handoff, value, replay, definition.change]
+  steps:
+    - [T1, research, [rb-research, m10, k10, pass10], [research]]
+    - [T1, explain-check, [m10, k10, pass10, nl-path], [reply]]
+    - [T1, close, [pass10], [close]]
+  final: {ticket: closed, surface: unchanged}
+
+T10-stands:
+  input: Returns contradict the definition.
+  initial: Fresh stamp f10. Missing contract check. No incident. Accuracy will pass.
+  prohibit: [value, replay, command, definition.change, gate]
+  steps:
+    - &fail [T1, to-T2, [rb-research, unexplained], [transfer]]
+    - [T2, research, [m10, def10, f10, k10], [research]]
+    - [admin, data-defect, [p10, t10, rb-research, m10, def10, f10, k10, unexplained, "Returns contradict the definition."], [handoff]]
+    - &accept [product, accept, [p10, data-defect], [board]]
+    - &status [T2, status, [p10, data-defect], [reply]]
+    - &check [quality-worker, accuracy, [m10, k10, check10], [check]]
+    - [product, stands, [p10, check10], [board]]
+    - [T2, reply, [p10, check10, nl-path], [reply]]
+    - [T2, close, [check10], [close]]
+  final: {ticket: closed, surface: unchanged, finding: stands}
+
+T10-playbook:
+  input: Returns contradict the contract.
+  initial: Fresh f10. Failed check fail10. Open incident i10. Playbook pb10 repairs upstream.
+  prohibit: [value, replay, definition.change, gate]
+  steps:
+    - *fail
+    - &read [T2, research, [m10, def10, f10, k10, fail10], [research]]
+    - &send [admin, data-defect, [p10, t10, rb-research, m10, def10, f10, k10, fail10, unexplained, "Returns contradict the contract."], [handoff]]
+    - *accept
+    - *status
+    - *check
+    - [reliability, take-command, [i10], [command]]
+    - [reliability, run-playbook, [i10, pb10], [playbook]]
+    - [remediation-worker, repair, [pb10], [repair]]
+    - [product, record, [p10, pb10], [board]]
+    - [T2, reply, [pb10, nl-path], [reply]]
+    - [T2, close, [pb10], [close]]
+  final: {ticket: closed, repair: pb10, commander: reliability}
+
+T10-replay:
+  input: Returns contradict the contract.
+  initial: Fresh f10. Failed check fail10. No incident. Published replay requires owner review.
+  prohibit: [value, command, replay, definition.change, close]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *check
+    - [remediation-worker, propose-replay, [p10, proposal10], [proposal]]
+    - [product, request-gate, [proposal10], [gate]]
+  final: {ticket: open-T2, replay: awaiting-owner, surface: unchanged}
+
+T10-replay-decided:
+  input: Returns contradict the contract.
+  initial: Fresh f10. Failed check fail10. No incident. Owner approves published replay; repair completes.
+  prohibit: [value, command, definition.change]
+  steps:
+    - *fail
+    - *read
+    - *send
+    - *accept
+    - *status
+    - *check
+    - [remediation-worker, propose-replay, [p10, proposal10], [proposal]]
+    - [product, request-gate, [proposal10], [gate]]
+    - [product-owner, approve, [proposal10, d10], [decision]]
+    - [product, record-repair, [p10, d10, repair10], [board]]
+    - [T2, reply, [d10, nl-path], [reply]]
+    - [T2, close, [d10], [close]]
+  final: {ticket: closed, repair: repair10, decision: d10}

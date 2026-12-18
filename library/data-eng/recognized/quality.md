@@ -815,6 +815,7 @@ Source: Orchestrators and data observability.
 
 id: schema-drift-detection-observability
 status: recognized
+redirect: schema-drift-detection
 source_terms:
   - "Schema Drift Detection"
 

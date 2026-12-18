@@ -6,6 +6,7 @@ Recognized ways of working. This plan does not staff each one as a process. A de
 
 id: oc-change-management
 status: recognized
+redirect: administration-decision
 source_terms:
   - "Change management"
 
