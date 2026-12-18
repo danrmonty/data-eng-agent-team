@@ -4,7 +4,7 @@ A skill is a procedure. The [product build](../data-agent-build.current.md) and 
 
 A skill does not add a seat, a human gate, or a write. A skill does not give a label a second meaning.
 
-Load each skill only on its trigger. [Public packs](../public-skill-repos.md) are references, not local procedures.
+Load each skill only on its trigger. [Public packs](public-skill-repos.md) are references, not local procedures.
 
 ## Both teams
 

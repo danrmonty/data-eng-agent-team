@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class DocumentationTests(unittest.TestCase):
     def test_local_links(self):
-        documents = [ROOT / "README.md", ROOT / "public-skill-repos.md", *ROOT.glob("*.current.md")]
+        documents = [ROOT / "README.md", *ROOT.glob("*.current.md")]
         for folder in (
             "library", "skills", "environment-binding", "environments/templates",
             "execution-plans", "terms", "tests",
