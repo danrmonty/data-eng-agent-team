@@ -52,6 +52,20 @@ Unqualified DAG is a retired label.
 | `masking-pii-data` | You staff the credential-scope assignment. | Use the skill as a reference for that open assignment. | The skill does not decide credential scope. |
 | `designing-medallion-architecture` | Do not open this skill. | | This org has one silver layer. Served snapshots do not move. Conformed dimensions are not remodeled. |
 
+### Build-your-own catalog
+
+Repo: [codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x)
+
+Added 2026-12-18. The license is CC0. The repo lists step-by-step guides that rebuild a technology from scratch. Treat it as a tutorial catalog.
+
+Open a guide when you need the idea behind a database, a log, or a search index. A guide stays out of `skills/`. A guide does not add a seat, a human gate, or a write.
+
+| Guide | Open when | Take | Leave |
+| --- | --- | --- | --- |
+| Database | You need the storage or query-planner idea. | Page layout, the B+ tree, and planner steps as reading. | This org uses the published warehouse. |
+| Distributed Systems | You need the log idea behind a stream. | The append-only log as reading. | This org does not choose Kafka. |
+| Search Engine | You need the index idea. | The inverted index as reading. | The query plane still follows the answer shape. |
+
 ## Already borrowed
 
 Open these files again only when the local skill has a hole.
