@@ -50,7 +50,7 @@
 **Modeling Patterns**
 - Slowly Changing Dimensions (SCD Type 0/1/2/3/4/6)
 - Data Vault 2.0 (Hubs, Links, Satellites)
-  Glossary: `library/recognized/data-vault.md`.
+  Glossary: `library/data-eng/recognized/data-vault.md`.
 - Entity-centric modeling
 - Kimball Dimensional Modeling
 - Star Schema

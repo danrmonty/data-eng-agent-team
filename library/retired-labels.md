@@ -32,4 +32,6 @@ If the preferred column names more than one label, stop. Choose the preferred la
 
 Agent-state checkpoint and agent DAG stay recognized. The running words in this organization are stream checkpoint and pipeline DAG.
 
+The support source term Acknowledgment SLA is acknowledgment target. The file is `library/support/in-force/acknowledgment-target.md`. It is not a consumer commitment and not an SLO. The bare word SLA stays on the row above.
+
 The metric store is the metric source of truth. The blackboard is the source of truth for agents. Do not write “single source of truth” with no qualifier.
