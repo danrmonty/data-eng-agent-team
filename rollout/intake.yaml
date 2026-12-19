@@ -1,0 +1,30 @@
+# Copy once per outcome. See skills/intake-use-case.md and intake.example.yaml.
+use_case: FILL
+revision: "1"
+# For feature dependencies, retain the environment and prerequisite case revisions.
+# See blank-slate.md. Use {} for the first buildout. These links prove no availability.
+# environment_id: FILL
+# requires: {freshness-stamps: "1"}
+requester_view: not stated
+routing_reason: FILL
+
+# Use [] until the source supports a field. Omit disputed fields.
+# Allowed: outcome, measure.{baseline,target,window,source}, impact.{any of the five areas}.
+reported: []
+# - {field: outcome, value: "...", source: "Prompt 1"}
+assumptions: []
+questions: []
+next_review: FILL
+
+# Use [] for discovery alone. Repeat this shape for each independent request.
+work: []
+# - id: local-id
+#   via: product  # product or support
+#   engineering: "Requested contribution"     # Omit if not needed.
+#   administration: "Requested contribution"  # Omit if not needed.
+#   stations: [C18, D24]
+#   expected: "Deliverable and evidence"
+#   depends_on: []
+#   status: planned  # held needs reason. requested or active needs reference.
+#   reference: "..." # completed or declined needs reference AND evidence.
+#   evidence: "..."

@@ -1,0 +1,296 @@
+# One proposed intake per outcome. Nothing here is installed.
+# Revision defaults to "1". For a change to the scope or trial, increment the revision.
+# "requires" names other use cases, not work items in the same intake.
+# The source describes the need. The trial is a proposal, not evidence.
+# "manual" identifies a conversation with a human, not a third agent route.
+
+# Establish the organization without a catalog, ticket queue, runtime or warehouse.
+- use_case: mandate
+  requires: []
+  source: skills/cover-use-case.md
+  outcome: The first customer and sponsor can name the decision this team must improve and who can approve each change.
+  manual: Convene the requester, proposed customer and sponsor. Identify the product owner, administration owner and missing partners.
+  question: Which decision fails today, who relies on it, and how will they judge improvement?
+  trial: Walk one real request through the proposed responsibilities. Identify a decision maker and escalation path for every consequential action.
+  stations: [A01, A02, A05, B08, F34]
+
+- use_case: project-records
+  requires: [mandate]
+  source: intake-agent-build.current.md
+  outcome: A second person can resume a case from an authorized record without access to the original conversation.
+  manual: Ask the sponsor and records custodian to establish a controlled place for versions, agreements, decisions and recovery copies.
+  question: Where can the team retain records, for how long and with whose permission?
+  trial: Recover the prior revision of a non-sensitive case and verify that only the designated audience can read it.
+  stations: [A03, B08, D22, D24, F36]
+
+- use_case: shared-platform
+  requires: [project-records]
+  source: library/data-eng/in-force/self-serve-platform.md
+  outcome: The domain has a supported place to store data and run isolated workloads within an agreed budget.
+  manual: Identify a platform provider with the sponsor. Request environments, connectivity, storage, compute, backup and restore. Do not assign platform ownership to a domain seat.
+  question: Who can supply the platform, separate production from non-production and recover lost data?
+  trial: The provider demonstrates isolation, cost limits and restoration of a disposable dataset. Verify access to any required shared models with test data.
+  stations: [A04, C19, D23, D26, F34, F36]
+
+- use_case: source-agreement
+  requires: [project-records]
+  source: library/data-eng/in-force/domain-ownership.md
+  outcome: The customer and producer agree which records count, when they arrive and which uses are permitted.
+  manual: Identify the producer, data steward and customer. Inventory source rights, keys, shared dimensions, exclusions and retention.
+  question: Which input is authoritative and who supplies each missing shared model or key?
+  trial: Reconcile a worked example and counterexample with the producer and customer. Document the delivery boundary and permitted use.
+  stations: [B09, C14, C15, C16, C18, D22]
+
+- use_case: support-entry
+  requires: [project-records]
+  source: data-administration-build.current.md
+  outcome: Requesters have a known contact for questions, access requests and urgent problems.
+  manual: Ask the administration owner to establish the queue, accountable people, escalation contacts, rotation and acknowledgment targets.
+  question: Who receives the first request? If that person is unavailable, who responds?
+  trial: Trace a test request across a shift boundary and escalate a simulated urgent problem without losing ownership or granting access.
+  stations: [B08, B10, B13, F34, F35, F40]
+
+# Commission the controls and tools. Use authorized human-led trials until automation is available.
+- use_case: permissions-audit
+  requires: [shared-platform, source-agreement]
+  source: library/data-eng/in-force/tool-permissioning.md
+  outcome: Operators can demonstrate who can read, change, approve or publish each resource and reconstruct each action.
+  manual: Ask security and the platform provider to establish identities, secret handling, data policies, audit storage and revocation. Leave undecided worker scopes unassigned.
+  question: Who decides each worker scope and which events must the audit log retain?
+  trial: Demonstrate an allowed read, a denied change and revocation on test identities. Recover the corresponding audit events without secret values.
+  stations: [D20, D21, D22, D24, D27, E32]
+
+- use_case: change-control
+  requires: [permissions-audit]
+  source: library/data-eng/in-force/reproducibility.md
+  outcome: Maintainers can reproduce and revert a proposed change to code, infrastructure, prompts or configuration.
+  manual: Establish version control, review, automated checks, artifact storage and a recovery path with the platform provider.
+  question: Which revisions identify all inputs to a build and who controls deployment credentials?
+  trial: Rebuild one revision twice from fixed inputs, reject a failing change and restore the prior non-production version.
+  stations: [A06, D23, E30, F36, F39]
+
+- use_case: blackboard
+  requires: [permissions-audit, change-control]
+  source: library/in-force/blackboard.md
+  outcome: Authorized participants can retrieve the same durable decision, status and evidence by ID across sessions.
+  manual: Commission a shared record store with the runtime provider. Define writers, filtered reads, revision checks and recovery.
+  question: Which record types must each role read or append, and who restores the store?
+  trial: Resume after a restart, detect a conflicting revision and verify that a support reader cannot see draft SQL.
+  stations: [C19, D22, D24, D27, F36]
+
+- use_case: agent-runtime
+  requires: [blackboard]
+  source: library/data-eng/in-force/timeout-and-retry.md
+  outcome: The supervisors can run a bounded task, resume it and stop it safely without granting extra authority.
+  manual: Identify a runtime provider and approved AI supplier. Commission isolated tools, model access, prompt revisions, timeouts, retries and budgets.
+  question: What can run unattended, and how does a human stop or resume the work?
+  trial: In isolation, interrupt and resume a task without a duplicate action. Verify that a timeout never substitutes for approval.
+  stations: [A04, A06, D20, D21, D23, D25, D26, E32]
+
+- use_case: agent-evaluation
+  requires: [agent-runtime]
+  source: library/data-eng/in-force/fixture.md
+  outcome: Owners can detect a change in agent behavior before relying on a new prompt or tool.
+  engineering: Exercise versioned prompts against expected decisions, tool limits and failure cases in a controlled environment.
+  administration: Supply expected ticket routes and prohibited actions for the joint exercises.
+  question: Which failures disqualify a prompt revision from the pilot?
+  trial: Run a known passing and failing revision. Preserve the failing result and show that a supervisor cannot rewrite it.
+  stations: [D25, D27, E28, E29, E32, F39]
+
+# Build and prove one data path. A declared role or a reference is not a deployed service.
+- use_case: contracts
+  requires: [source-agreement, blackboard]
+  source: library/data-eng/in-force/data-contract.md
+  outcome: Producers and readers can agree on a versioned schema, grain, key and late-data policy before a change.
+  engineering: Establish the logical design, compatibility checks, contract repository and schema registry with the provider.
+  question: Which schema change breaks an existing reader and which rule handles a late record?
+  trial: Compare a compatible addition with a breaking change. Preserve the last good version and keep draft contracts out of released views.
+  stations: [C14, C16, C17, C19, E29, E30]
+
+- use_case: ingestion
+  requires: [contracts, change-control]
+  source: library/data-eng/in-force/ingestion-worker.md
+  outcome: Data arrives once at the agreed grain despite retries, late records and failed runs.
+  engineering: Establish source connectivity, immutable landing, orchestration, retries and event-time watermarks for the first feed.
+  question: Can a batch delivery meet the decision deadline or is a stream required?
+  trial: Repeat a delivery and restart a failed task. Reconcile input keys against accepted and rejected rows without a duplicate.
+  stations: [C16, C17, C18, C19, E29, F35, F36]
+
+- use_case: metric-store
+  requires: [contracts]
+  source: library/data-eng/in-force/metric-store.md
+  outcome: Report authors and customers can resolve a business term to one approved definition for a given grain and window.
+  engineering: Establish the glossary, definition store, version history and binding between metrics and physical queries.
+  question: Which customer decides between conflicting definitions and which dimensions are valid?
+  trial: Reconcile two readers to the same governed definition. An ambiguous name produces a choice, not an invented value.
+  stations: [B09, C14, C15, C16, E28, E29]
+
+- use_case: catalog
+  requires: [contracts]
+  source: library/data-eng/in-force/consumer-commitment.md
+  outcome: Customers can find the released asset, responsible owner, permitted uses and change notices for their department.
+  engineering: Establish the asset catalog and reader register. Link versions to contracts, owner decisions and consumer commitments.
+  question: Which readers depend on each version, and who can change that commitment?
+  trial: Find a released test version and its readers. Keep drafts out of public searches. A directory entry grants no access.
+  stations: [B08, C14, C18, C19, D24, F40]
+
+- use_case: lineage
+  requires: [ingestion, catalog]
+  source: library/data-eng/in-force/lineage.md
+  outcome: Engineers and support can trace a result to its source and identify affected readers before changing it.
+  engineering: Prepare the graph and lookup tools. When a table lands, the transform worker records table and column dependencies on the blackboard.
+  question: If a source field changes, which downstream customers must receive notice?
+  trial: Change one test field and enumerate affected reports and readers. A table without a lineage record fails review.
+  stations: [C18, C19, D27, E31, F37]
+
+- use_case: quality-gates
+  requires: [ingestion, contracts]
+  source: library/data-eng/in-force/quality-gate.md
+  outcome: A failed contract check prevents a bad result from reaching customers without stopping unrelated work.
+  engineering: Implement checks for the six quality dimensions, a result record per check and enforcement on dependent tasks.
+  question: Which failures make the number misleading even when the feed arrives on time?
+  trial: Inject a duplicate and a missing key. Capture the failed clause, block dependent tasks and let an independent task finish.
+  stations: [C17, C19, E28, E29, E31, F37]
+
+- use_case: quarantine
+  requires: [quality-gates]
+  source: library/data-eng/in-force/quarantine.md
+  outcome: Operators can isolate rejected rows, explain the reason and decide disposition without silently changing a reported total.
+  engineering: Establish restricted storage, retention, reason records, disposition playbooks and reconciliation of rejected rows.
+  question: Which rejected slice must withhold the result, and who decides disposition?
+  trial: Quarantine part of a denominator. Verify that the reduced result cannot pass as complete and that support sees only the permitted reason.
+  stations: [C17, D22, D24, E29, E31, F36]
+
+- use_case: domain-models
+  requires: [lineage, metric-store, quality-gates]
+  source: library/data-eng/in-force/transform-worker.md
+  outcome: Analysts can reconcile a domain fact and its measures at the agreed grain across reports.
+  engineering: Compare logical models before physical layout. Build one silver path and versioned star tables with contract tests and metric bindings. Consume shared dimensions as inputs.
+  question: Which joins, late facts or changes to a shared dimension can alter the total?
+  trial: Reconcile a test fact to its inputs, metric and lineage. Repeat the transform without duplicates. Reject a join that changes grain.
+  stations: [C14, C16, C17, C18, E29, E30, F39]
+
+- use_case: snapshots
+  requires: [domain-models]
+  source: library/data-eng/in-force/served-snapshot.md
+  outcome: A customer can reproduce a prior calendar result after new data arrives.
+  engineering: Establish immutable daily snapshots, calendar rollups, retention and version references distinct from any live view.
+  question: Which time zone closes the day and where will a late fact appear?
+  trial: Add a late event after a test period closes. Reproduce the old totals unchanged and account for the event in the next eligible period.
+  stations: [C14, C16, C17, E28, E29, F39]
+
+# Make the data path operable. Rehearse failures before relying on a live release.
+- use_case: service-objectives
+  requires: [quality-gates, support-entry]
+  source: library/data-eng/in-force/service-level.md
+  outcome: Operators can detect lateness, missing volume and availability loss against each customer window.
+  engineering: Define owner-set targets, clocks, monitors, error budgets, alert delivery and the conditions for a scoped release halt.
+  question: What cutoff, tolerance and escalation path applies to each reporting grain?
+  trial: Simulate a late feed and an exhausted budget. Show the early warning, correct recipient and unaffected healthy window.
+  stations: [A05, B08, C17, E29, F34, F37]
+
+- use_case: freshness-stamps
+  requires: [snapshots, service-objectives, quarantine]
+  source: library/data-eng/in-force/freshness-stamp.md
+  outcome: A customer can determine whether a specific reporting window is current without inspecting the pipeline.
+  engineering: Connect watermarks, quality results and service targets to per-surface, grain and window metadata. Only the serving worker stamps.
+  administration: Rehearse lookup and escalation for a late window with a missing or incorrect stamp. Do not write the stamp.
+  question: What evidence restores a stale or halted window to fresh, and who decides recovery?
+  trial: Exercise fresh, missing, late, halted and recovered windows. A missing stamp never means fresh. Keep a healthy daily window unchanged.
+  stations: [C17, C19, D24, E28, E29, E32, F37]
+
+- use_case: replay
+  requires: [snapshots, quarantine, lineage]
+  source: skills/plan-replay.md
+  outcome: An operator can repair a bounded interval without double counting or silently revising published history.
+  engineering: Prepare proposals with keys, readers, time bounds, one logic version, allowed write mode, checks and owner decisions.
+  question: Which targets require a human decision before any replay?
+  trial: Repeat a non-production repair twice with identical results. Refuse an incomplete proposal and a published replay without the required decision.
+  stations: [A06, C18, D27, E29, F36, F39]
+
+- use_case: incident-learning
+  requires: [freshness-stamps, replay, support-entry]
+  source: library/data-eng/in-force/incident-memory.md
+  outcome: Teams can contain an incident, recover the affected data and prevent the same failure from recurring.
+  engineering: Establish incident command, notifications, isolation, recovery criteria and the link from an incident record to a regression test.
+  administration: Rehearse attaching a ticket and communicating status without taking incident command.
+  question: Who can lift a halt and what evidence proves the affected surface recovered?
+  trial: Run a schema-break drill. Preserve the timeline, demonstrate recovery and reproduce the original fault with the new regression test.
+  stations: [B13, D27, E31, F36, F37, F39]
+
+- use_case: cost-maintenance
+  requires: [ingestion, permissions-audit]
+  source: library/data-eng/in-force/platform-engineer.md
+  outcome: Operators can keep cost and query performance within agreed limits without interrupting critical reporting windows.
+  engineering: Collect real workload history, attribute cost and plan quotas, compaction, statistics, layout and maintenance windows.
+  question: Which workload has priority and which quota changes need the owner's decision?
+  trial: Compare the same workload before and after a reversible maintenance trial. Reject a proposed change above the approved cost ceiling.
+  stations: [A05, D26, E29, F36, F37, F39]
+
+- use_case: release-control
+  requires: [incident-learning, cost-maintenance, contracts]
+  source: library/data-eng/in-force/gold-promotion.md
+  outcome: Customers see only reviewed versions and can tell which version changed and when.
+  engineering: Rehearse first-pass review, owner approval, schema and catalog updates, rollout, fallback, announcements and release halts.
+  question: Which readers need notice and what evidence prevents publication during a halt?
+  trial: Rehearse registry-only approval during a halt with no catalog publication. Then rehearse a separate approved promotion and one announcement.
+  stations: [A06, D27, E30, E32, F36, F39, F40]
+
+- use_case: support-runbooks
+  requires: [support-entry, catalog]
+  source: library/support/in-force/runbook.md
+  outcome: A customer can obtain a permitted service or receive a precise explanation without an unauthorized change.
+  via: support
+  administration: Identify service gaps. The administration owner reviews new procedures outside tickets. The administration supervisor records them before any fulfillment.
+  engineering: Supply the permitted product records and rehearse a decision that needs a separate provision request.
+  question: Which service requests can the initial queue handle and which must wait?
+  trial: Rehearse one matching membership, one refusal and one wider request in isolation. A handoff alone grants nothing.
+  stations: [B10, B13, D24, D27, E32, F34, F40]
+
+- use_case: calendar-reports
+  requires: [release-control, support-runbooks]
+  source: library/data-eng/in-force/report-worker.md
+  outcome: A customer can repeat a daily, weekly or monthly report and identify its metric, period and data currency.
+  engineering: Define parameters, permitted recipients, delivery schedule and fallback. Read governed definitions and served snapshots, not live tables.
+  question: Which period, filters and deadline does the customer use to make the decision?
+  trial: Reconcile a weekly report to immutable daily snapshots after a late event. A missing stamp prevents a claim of freshness.
+  stations: [A02, B09, C14, C17, D24, E28, F38]
+
+# Enable the agent-facing path only for a named customer need.
+- use_case: environment-binding
+  requires: [agent-evaluation, release-control, support-runbooks]
+  source: environments/templates/README.md
+  outcome: Each agent receives the correct environment facts and only the records it can use.
+  engineering: Collect actual records from designated writers. Validate the 14 sections and separate layout proposal for one environment and revision.
+  question: Which facts still lack an observed source, owner decision or live destination?
+  trial: Validate a filled environment directory. Demonstrate that unreleased objects remain hidden and the layout proposal remains unapplied.
+  stations: [C18, C19, D23, D24, E32, F39]
+
+- use_case: delay-catalog
+  requires: [freshness-stamps, agent-evaluation]
+  source: library/data-eng/in-force/answer-shape.md
+  outcome: Customers learn about a delay without sending the owner a separate notification for every question.
+  engineering: Implement one delay record per affected window, request counts, separate refusal records and one Supervisor notification on opening.
+  question: How does a recovered window end a delay and how will a later recurrence be identified?
+  trial: Send two distinct requests for one stale window. Verify two counted requests, one notification and a separate record for another window.
+  stations: [B11, B12, D27, E29, F37]
+
+- use_case: governed-answers
+  requires: [environment-binding, delay-catalog, metric-store, lineage]
+  source: library/data-eng/in-force/query-plane.md
+  outcome: An eligible customer can ask a question and receive a governed, traceable answer or a clear reason for withholding it.
+  engineering: Connect released contracts, read-only query tools, the metric store, lineage, freshness, cost limits and refusal records.
+  administration: Verify that support can cite the permitted explanation without giving a governed value.
+  question: Which questions and expected answers will the first customer use to assess the service?
+  trial: Compare an answer with an independent calculation that the customer accepts. Exercise ambiguous, unknown, stale, missing-lineage and restricted cases without inventing a result.
+  stations: [B11, B12, C19, D25, E28, E32, E33, F38]
+
+# Only for a measured latency need.
+- use_case: streaming
+  requires: [ingestion, freshness-stamps, replay]
+  source: library/data-eng/in-force/stream-checkpoint.md
+  outcome: A customer whose deadline rules out batch can use a recoverable near-real-time surface without changing calendar results.
+  engineering: Prove the latency need before commissioning event-time ingestion, checkpoints, backpressure and serving refresh.
+  question: What measured customer deadline cannot be met by the batch path?
+  trial: Interrupt and resume a stream. Reconcile acknowledged events without duplicates and show that a lagging stream leaves daily results intact.
+  stations: [A04, A05, C17, C19, E29, F36, F37]

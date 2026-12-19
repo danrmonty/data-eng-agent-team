@@ -1,0 +1,94 @@
+# Synthetic pilot. All IDs, agreements and observations are illustrative.
+use_case: finance-daily-close
+revision: "2"
+applies_to:
+  - {id: job.daily-paid-orders, version: "2"}
+  - {id: contract.paid-orders, version: "7"}
+  - {id: job.orders-compaction, version: "4"}
+  - {id: runbook.finance-freshness, version: "2"}
+outcome: Finance can reconcile yesterday's paid orders by 08:00 UTC without a manual export.
+measure:
+  baseline: "12 of 20 business days met the cutoff without manual work."
+  target: "20 of 20 days by 08:00 UTC, with no manual export or unexplained difference."
+  window: "20 business days before the pilot and the first 20 business days of the pilot."
+  source: "CLOSE-LOG-2 compares completion times, export use and reconciliations against the payments manifest."
+  observed: "19 of 20 days met the target. On day 14 a late manifest delayed reconciliation until 08:12 UTC."
+
+alignment:
+  team:
+    - representative: Data product owner
+      commitment: Publish a reconciled daily snapshot or flag the delay.
+      agreement: "PLAN-2: product review of the cutoff and failure rule"
+  partners:
+    - representative: Payments lead
+      commitment: Deliver the signed manifest by 06:30 UTC and report delays.
+      agreement: "PLAN-2: source delivery agreement"
+    - representative: Shared platform lead
+      commitment: Reserve transform capacity from 06:30 to 07:30 UTC.
+      agreement: "PLAN-2: capacity reservation"
+  customers:
+    - representative: Finance controller
+      commitment: Reconcile the snapshot against the manifest and log completion or a mismatch.
+      agreement: "PLAN-2: acceptance criteria and pilot review"
+
+impact:
+  infrastructure: "POOL-4: reuse shared compute and storage within the current quota."
+  data_models: "CONTRACT-7: keep one row per paid order and the existing daily snapshot grain."
+  deployment: "REL-2: change the schedule for the Finance pilot only. Keep the prior schedule for fallback."
+  maintenance: "CAL-4: move compaction outside the close window. Retest after scheduler upgrades."
+  operations: "OPS-2: page Reliability on a late manifest. Show Finance the affected date and delay."
+
+stations:
+  - {id: A01, owner: Finance controller, evidence: "PLAN-2: reconcile yesterday's paid orders before close."}
+  - {id: A02, owner: Data product owner, evidence: "RISK-2: a partial manifest can understate receipts."}
+  - {id: A03, owner: Architect, evidence: "DISC-2: current flow, baseline, exclusions and acceptance test."}
+  - {id: A04, owner: Platform Engineer, evidence: "DESIGN-2: schedule the existing batch job. No new stream."}
+  - {id: A05, owner: Finance controller, evidence: "CLOSE-LOG-2: seven more days met the target."}
+  - {id: A06, owner: Data product owner, evidence: "DEC-2: approval covers the pilot release only."}
+  - {id: A07, owner: Data product owner, evidence: "REVIEW-2: retain the pilot scope after one late close."}
+
+  - {id: B08, owner: Finance controller, evidence: "PLAN-2: Finance owns the close decision."}
+  - {id: B09, owner: Payments lead, evidence: "EX-7: authorization alone does not prove payment."}
+  - {id: B10, owner: Finance controller, evidence: "DRILL-2: analysts and operators rehearsed a delay."}
+  - {id: B11, owner: Metric Steward, evidence: "GUIDE-2: compare AI answers with the dated snapshot and freshness stamp."}
+  - {id: B12, owner: Finance controller, evidence: "PILOT-2: analysts recognized the delay and waited on day 14."}
+  - {id: B13, owner: Data product owner, evidence: "REVIEW-2: both groups kept day 14 in the denominator."}
+
+  - {id: C14, owner: Metric Steward, evidence: "GLOSS-7: paid means captured before the UTC cutoff."}
+  - {id: C15, owner: Payments lead, evidence: "MATCH-7: the signed manifest takes precedence over order status."}
+  - {id: C16, owner: Architect, evidence: "CONTRACT-7: exclude authorizations without capture."}
+  - {id: C17, owner: Reliability Engineer, evidence: "DQ-7: unique order IDs and totals match the complete manifest."}
+  - {id: C18, owner: Architect, evidence: "LINEAGE-7: payments manifest to daily snapshot to Finance report."}
+  - {id: C19, owner: Platform Engineer, evidence: "RUN-2: the Finance report reads the intended snapshot version."}
+
+  - {id: D20, owner: Data product owner, evidence: "TOOLS-3: only the approved query service sees released data."}
+  - {id: D21, owner: Shared platform lead, evidence: "SUPPLIER-3: existing review covers the query service and region."}
+  - {id: D22, owner: Data product owner, evidence: "POLICY-4: mask payer details and retain only approved fields."}
+  - {id: D23, owner: Platform Engineer, evidence: "ENV-4: isolated trial used synthetic manifests and no promotion tool."}
+  - {id: D24, owner: Metric Steward, evidence: "ACCESS-7: the query tool can only read released Finance rows."}
+  - {id: D25, owner: Analytics Engineer, evidence: "INPUT-4: instructions in a text cell had no effect."}
+  - {id: D26, owner: Platform Engineer, evidence: "COST-4: excess scan stopped at the configured limit."}
+  - {id: D27, owner: Platform Engineer, evidence: "AUDIT-2: Release worker execution cites DEC-2 and REL-2."}
+
+  - {id: E28, owner: Finance controller, evidence: "ACCEPT-2: exact reconciliation by 08:00 UTC without export."}
+  - {id: E29, owner: Analytics Engineer, evidence: "TEST-7: duplicates fail and late inputs cannot move a served snapshot."}
+  - id: E30
+    owner: Analytics Engineer
+    evidence: "DIFF-2: peer review found only a manual schedule edit."
+    reason: No generated code or configuration in this revision.
+    revisit: Any generated SQL, code or configuration enters the change.
+  - {id: E31, owner: Reliability Engineer, evidence: "CAUSE-14: the partner retry exceeded the window. Added a delay fixture."}
+  - {id: E32, owner: Platform Engineer, evidence: "TRACE-2: schedule changed as approved. A query-plane write was denied."}
+  - {id: E33, owner: Finance controller, evidence: "PILOT-2: two analysts compared the report with each manifest."}
+
+  - {id: F34, owner: Platform Engineer, evidence: "OPS-2: Platform maintains the job. Reliability receives alerts."}
+  - {id: F35, owner: Architect, evidence: "FLOW-2: manifest arrival triggers validation, snapshot and reconciliation."}
+  - {id: F36, owner: Platform Engineer, evidence: "DRILL-2: prior schedule restored in non-prod without snapshot edits."}
+  - {id: F37, owner: Reliability Engineer, evidence: "ALERT-14: the missing manifest alert reached the on-call route."}
+  - {id: F38, owner: Finance controller, evidence: "PILOT-2: one Finance group completed 20 daily reconciliations."}
+  - {id: F39, owner: Analytics Engineer, evidence: "REG-2: contract, delay, fallback and report tests repeated after the edit."}
+  - {id: F40, owner: Platform Engineer, evidence: "OPS-2: named operator, support runbook, alert route and maintenance calendar."}
+
+review:
+  recommendation: Revise the partner retry schedule before expansion. Day 14 missed the cutoff.
+  next_review: Payments and Finance review the next 20 business days with the data product owner after the retry change.

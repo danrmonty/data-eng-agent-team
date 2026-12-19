@@ -4,15 +4,15 @@ The [product registry](registry.md) lists [data engineering](data-eng/) and [sha
 
 ## Two statuses
 
-**In force.** A term that a build document uses as a duty, a gate, a write, or a banned synonym. Data-eng files are `library/data-eng/in-force/<id>.md`. Support files are `library/support/in-force/<id>.md`. A note both teams use is `library/in-force/<id>.md`. The scope note is the local meaning. Inside these organizations, the scope note overrides the industry paragraph.
+**In force.** A term that a build document uses as a duty, a gate, a write, or a banned synonym. Data-eng files are `library/data-eng/in-force/<id>.md`. Support files are `library/support/in-force/<id>.md`. Shared notes, including the [Intake Coordinator](in-force/intake-coordinator.md), use `library/in-force/<id>.md`. The scope note is the local meaning. Inside these organizations, the scope note overrides the industry paragraph.
 
 **Recognized.** A term from a term list that an agent can need to understand. A recognized term does not by itself create a seat, a gate, or a write. Data-eng entries live in `library/data-eng/recognized/<facet>.md`. Support entries live in `library/support/recognized/<facet>.md`. A recognized note both teams use would live in `library/recognized/<facet>.md`. None does today. Engine names, tool names, and modeling alternatives live in the data-eng recognized files on purpose.
 
 ## Precedence
 
 1. The in-force scope note defines the local meaning. The industry definition applies only where that note is silent.
-2. The [product build](../data-agent-build.current.md) and [administration build](../data-administration-build.current.md) assign duties. Neither a recognized term nor a skill assigns a seat.
-3. If a build document or skill conflicts with a scope note, stop the affected action. Record the conflict on the blackboard. The data product owner corrects scope notes, skills, or the product build. The administration owner corrects the administration build.
+2. The [intake build](../intake-agent-build.current.md), [product build](../data-agent-build.current.md) and [administration build](../data-administration-build.current.md) assign duties. Neither a recognized term nor a skill assigns a seat.
+3. If a build document or skill conflicts with a scope note, stop the affected action. Delivery teams record the conflict on the blackboard. Intake flags the conflict in the plan for the responsible owner. The data product owner corrects scope notes, skills or the product build. The administration owner corrects the administration build.
 4. For registry disagreements and retired names, follow [Resolve a label](../skills/resolve-label.md). The [resolved names](support/conflicts.md) explain the decisions. Do not infer a third meaning.
 
 ## File shape
@@ -41,7 +41,7 @@ The checker verifies references, not the meaning of the prose. Exit `0` means th
 
 - Each bullet in `terms/term-list-data-engineering.md` and `terms/term-list-ai-agent-team.md` is owned by exactly one data-eng or shared entry.
 - Each bullet in `terms/term-list-on-call-support.md` is owned by exactly one support entry, and by no data-eng or shared entry.
-- Each `id` is unique across both teams and both statuses.
+- Each `id` is unique across the registries and both statuses.
 - Each in-force file has the required front matter keys and the four sections.
 - Each registry row has the expected status and destination. A recognized destination includes its exact heading.
 - After case folding, all matches agree on status, file path, and exact heading. A conflict record cannot make an ambiguous lookup pass.

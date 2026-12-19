@@ -1,8 +1,34 @@
 # Data engineering agent team
 
-This repository specifies how two teams build and support a data product. The product team owns definitions, pipelines, releases, and incidents. The administration team answers questions and executes published runbooks.
+This repository specifies three teams. The intake team turns an AI idea into a use case and coordinates the work. The data engineering (product) team owns definitions, pipelines, releases and incidents. The administration team answers questions and runs published procedures.
 
-The Markdown files define the operating rules. The Python programs validate vocabulary, environment records, and recorded ticket actions. They do not start agents, connect to a warehouse, or change access. An external runtime must supply the agents, tools, and shared record store (the **blackboard**).
+The Markdown files define the operating rules. The Python programs check intake plans, use-case coverage, vocabulary, environment records and recorded ticket actions. They do not start agents, submit requests, connect to a warehouse or change access. An external runtime must supply the agents, tools and shared record store (the **blackboard**).
+
+## Start with an empty environment
+
+Follow the [blank-slate rollout](rollout/blank-slate.md). Start with the first customer's decision and the sponsor who can name the owners.
+Each [feature buildout](rollout/buildouts.yaml) uses the same intake and 40-station review as a customer request. No service is available by default.
+
+After [setup](#run-the-checks), run `python3 -m rollout.buildouts` for the full list or `python3 -m rollout.buildouts --target freshness-stamps` for one dependency chain.
+Use `python3 -m rollout.buildouts --case mandate` for the first interview.
+
+## Start a use case
+
+Give an agent with repository access the [intake build](intake-agent-build.current.md) and your prompt, document or ticket. For example:
+
+> Follow `intake-agent-build.current.md`. Finance wants an AI assistant for daily orders. I think we only need administration. What can we reuse, and who else needs to help?
+
+The [intake interview](skills/intake-use-case.md) produces a draft, a recommendation for each team's involvement and a list of requests and dependencies. You can leave the team choice to the Coordinator.
+
+Try `python3 rollout/plan_intake.py rollout/intake.example.yaml` after [setup](#run-the-checks). Add `--draft` to print the initial use-case sheet. The [example](rollout/intake.example.yaml) keeps one existing ticket and identifies separate engineering work.
+
+At team rollout, [map every use case](skills/cover-use-case.md) to a shared customer outcome. Use the same process for new work and changes.
+The [source map](rollout/source-map.png) connects 40 decisions across six stages, from Frame to Expand.
+
+Copy the [use-case record](rollout/use-case.yaml) once per outcome. Agree on the target with the team, partners and customers.
+Cover infrastructure, data models, deployment, maintenance and operations. Reuse the reviewed revision for routine runs and tickets.
+
+The [daily close example](rollout/daily-close.example.yaml) shows why full coverage does not guarantee success. Finance missed one cutoff, so the recommendation is to revise the schedule before expansion.
 
 ## Run the checks
 
@@ -25,10 +51,12 @@ The last command runs the same checks as [continuous integration](.github/workfl
 
 Each command above expects exit `0`. The suite also runs `python3 environments/templates/check_templates.py --dir environments/templates`. That directory contains blanks, so the expected result is exit `2` with `FILL` diagnostics. For a filled directory, exit `1` means the records failed validation. Only exit `0` means the records are ready.
 
+For an individual use case, run `python3 rollout/check_use_case.py rollout/daily-close.example.yaml` with your record path. Exit `0` means the record covers all stations. It does not authorize a release.
+
 ## Find the rule
 
 1. **Meaning:** Read the [vocabulary library](library/README.md). An in-force scope note defines the local meaning. A recognized term grants no authority.
-2. **Responsibility:** Use the [product build](data-agent-build.current.md) or [administration build](data-administration-build.current.md). Each addresses its own human owner. A seat is a standing role. A worker performs a bounded task.
+2. **Responsibility:** Use the [intake build](intake-agent-build.current.md), [product build](data-agent-build.current.md) or [administration build](data-administration-build.current.md). A seat is a standing role. A worker performs a bounded task.
 3. **Procedure:** Follow the [skill for the trigger](skills/README.md). A skill tells the assigned seat how to act. It cannot add a permission.
 4. **Environment:** The designated writers supply the [environment records](environments/templates/README.md). The [binding prototype](environment-binding/README.md) provides a test example, not production configuration.
 5. **Evidence:** Compare the [illustrative tickets](data-administration-build.current.md#illustrative-tickets) with the [product handoffs](data-agent-build.current.md#illustrative-handoffs) and trace fixtures.

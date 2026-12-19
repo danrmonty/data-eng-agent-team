@@ -51,9 +51,21 @@ Open assignments at the end are unnamed on purpose. An agent does not invent an 
 
 ## Skills
 
-Use the [shared triggers](skills/README.md#both-teams) and [product triggers](skills/README.md#product-team). The Supervisor uses [Route the seam](skills/route-seam.md) for cross-team packets and [Route the act](skills/route-act.md) for product decisions.
+Use the [shared triggers](skills/README.md#shared-procedures), [delivery triggers](skills/README.md#both-delivery-teams) and [product triggers](skills/README.md#product-team). The Supervisor uses [Route the seam](skills/route-seam.md) for cross-team packets and [Route the act](skills/route-act.md) for product decisions.
 
 A fixture fails if a versioned prompt names an act that is not the act on that row of `skills/route-act.md`.
+
+## Use-case coverage
+
+You own [coverage of every product use case](skills/cover-use-case.md), from initial rollout through operation. Include infrastructure, data models, deployments, scheduled maintenance and incident recovery. For shared platform dependencies, cite the partner's commitment and evidence.
+
+The duties below describe required behavior, not installed services. Before relying on a capability, verify it in the target environment. For each gap, link or start a [feature buildout](rollout/blank-slate.md). Keep dependent work on hold. Shared infrastructure and shared models remain provider responsibilities.
+
+For new project work, you receive the [intake brief](intake-agent-build.current.md#coordination-boundary). The Supervisor matches the use-case ID, revision and request to existing work before assigning seats. The brief proposes scope, not authorization. For work already on a support ticket, follow the [administration seam](#data-administration-seam) instead. Do not start a duplicate assignment.
+
+You agree on the outcome, target and acceptance test with partners and customers. At each review, compare their evidence with the current scope. Return the result or blocker through the existing requester channel. After an incident or a change to a dependency or promise, revisit the connected stations.
+
+Before you recommend expansion, account for all 40 stations. Review the observed result with those groups. The record documents coverage. It cannot replace the [design debate](#design-debate), [first-pass review](#parallel-build-and-first-pass-review) or your [decision rights](#decision-rights).
 
 ## What you still hold
 

@@ -1,0 +1,96 @@
+# Copy once per customer outcome. See skills/cover-use-case.md for the six reviews.
+# Replace FILL with text. Quote dates, numbers and text with commas or colons.
+use_case: FILL  # Stable ID. Link the work to this ID and revision.
+revision: FILL
+# For feature dependencies, copy both links from the intake plan. See blank-slate.md.
+# environment_id: FILL
+# requires: {freshness-stamps: "1"}
+applies_to:  # One entry per workflow, job, contract or runbook in scope.
+  - {id: FILL, version: FILL}
+outcome: FILL   # Who can make which decision or complete which task?
+measure:
+  baseline: FILL
+  target: FILL
+  window: FILL
+  source: FILL
+  observed: FILL
+
+# Add one entry per affected group. Cite its agreement on this outcome and target.
+alignment:
+  team:
+    - {representative: FILL, commitment: FILL, agreement: FILL}
+  partners:
+    - {representative: FILL, commitment: FILL, agreement: FILL}
+  customers:
+    - {representative: FILL, commitment: FILL, agreement: FILL}
+
+# Name what changes or cite the existing arrangement that still applies.
+impact:
+  infrastructure: FILL
+  data_models: FILL
+  deployment: FILL
+  maintenance: FILL
+  operations: FILL
+
+# Keep every station. Evidence = record ID and finding, not just "done".
+# For an exception, keep the owner and scope evidence. Add reason and revisit.
+stations:
+  # A — Strategy & value
+  - {id: A01, owner: FILL, evidence: FILL}  # Pick one workflow
+  - {id: A02, owner: FILL, evidence: FILL}  # Assess the risks
+  - {id: A03, owner: FILL, evidence: FILL}  # Define discovery outputs
+  - {id: A04, owner: FILL, evidence: FILL}  # Pick the simplest tool
+  - {id: A05, owner: FILL, evidence: FILL}  # Measure business value
+  - {id: A06, owner: FILL, evidence: FILL}  # Add human checkpoints
+  - {id: A07, owner: FILL, evidence: FILL}  # Expand on evidence
+
+  # B — People & ownership
+  - {id: B08, owner: FILL, evidence: FILL}  # Name a business owner
+  - {id: B09, owner: FILL, evidence: FILL}  # Capture expert knowledge
+  - {id: B10, owner: FILL, evidence: FILL}  # Train people by role
+  - {id: B11, owner: FILL, evidence: FILL}  # Help people use AI
+  - {id: B12, owner: FILL, evidence: FILL}  # Earn user trust
+  - {id: B13, owner: FILL, evidence: FILL}  # Review disputed decisions
+
+  # C — Data & context
+  - {id: C14, owner: FILL, evidence: FILL}  # Define business terms
+  - {id: C15, owner: FILL, evidence: FILL}  # Resolve conflicting data
+  - {id: C16, owner: FILL, evidence: FILL}  # Write down business rules
+  - {id: C17, owner: FILL, evidence: FILL}  # Check data quality
+  - {id: C18, owner: FILL, evidence: FILL}  # Find the right data
+  - {id: C19, owner: FILL, evidence: FILL}  # Check system integration
+
+  # D — Security & control
+  - {id: D20, owner: FILL, evidence: FILL}  # Prevent shadow AI
+  - {id: D21, owner: FILL, evidence: FILL}  # Review AI suppliers
+  - {id: D22, owner: FILL, evidence: FILL}  # Protect sensitive data
+  - {id: D23, owner: FILL, evidence: FILL}  # Sandbox the agent
+  - {id: D24, owner: FILL, evidence: FILL}  # Limit agent permissions
+  - {id: D25, owner: FILL, evidence: FILL}  # Test hostile inputs
+  - {id: D26, owner: FILL, evidence: FILL}  # Set spending limits
+  - {id: D27, owner: FILL, evidence: FILL}  # Log agent actions
+
+  # E — Testing & quality
+  - {id: E28, owner: FILL, evidence: FILL}  # Define good output
+  - {id: E29, owner: FILL, evidence: FILL}  # Test the exceptions
+  - {id: E30, owner: FILL, evidence: FILL}  # Review generated code
+  - {id: E31, owner: FILL, evidence: FILL}  # Find why it failed
+  - {id: E32, owner: FILL, evidence: FILL}  # Validate agent actions
+  - {id: E33, owner: FILL, evidence: FILL}  # Test with real users
+
+  # F — Delivery & operations
+  - {id: F34, owner: FILL, evidence: FILL}  # Own the system
+  - {id: F35, owner: FILL, evidence: FILL}  # Map the real workflow
+  - {id: F36, owner: FILL, evidence: FILL}  # Plan the fallback
+  - {id: F37, owner: FILL, evidence: FILL}  # Monitor production
+  - {id: F38, owner: FILL, evidence: FILL}  # Pilot real workflows
+  - {id: F39, owner: FILL, evidence: FILL}  # Retest system changes
+  - {id: F40, owner: FILL, evidence: FILL}  # Plan the handover
+
+review:
+  recommendation: FILL  # Expand, maintain, revise or stop. Give the reason.
+  next_review: FILL     # Who reviews the result, on which date or trigger?
+  # Buildout availability is a separate decision, never a consequence of full coverage.
+  # available: null
+  # verification_ref: FILL
+  # decision_ref: FILL

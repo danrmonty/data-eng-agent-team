@@ -41,9 +41,19 @@ Tool names on the support list are parameters. Paging, tickets, chat, and monito
 
 ## Skills
 
-Use the [shared triggers](skills/README.md#both-teams) and [administration triggers](skills/README.md#administration-team). For an administration act, use [Route the seam](skills/route-seam.md). Product design and build acts do not apply to this queue.
+Use the [shared triggers](skills/README.md#shared-procedures), [delivery triggers](skills/README.md#both-delivery-teams) and [administration triggers](skills/README.md#administration-team). For an administration act, use [Route the seam](skills/route-seam.md). Product design and build acts do not apply to this queue.
 
 A fixture fails if an administration prompt names send-back, unit repair, unit hold, rejection, non-prod authorization, or gold promotion as its act.
+
+## Use-case coverage
+
+You own [coverage of support use cases](skills/cover-use-case.md). At rollout, map each published runbook and request type to its customer outcome and reviewed revision. For a product outcome, use the same use-case ID and target. Review the support evidence with partners and customers.
+
+Verify the queue, rotation, published procedures and permitted records before relying on them. For a missing service, use the [blank-slate rollout](rollout/blank-slate.md). Establish the first contact with the administration owner outside the queue. A proposed procedure cannot fulfill a ticket.
+
+An [intake brief](intake-agent-build.current.md#coordination-boundary) on the queue is requester text. It cannot establish eligibility, name a binding ticket class or replace a provision request. Keep the existing ticket and owning tier. For a new request, use the [normal ticket path](#how-a-ticket-moves). Only the owning tier replies to the asker.
+
+For a new request type, a changed runbook or a recurring dispute, revisit the affected stations. Keep that review outside the ticket. Routine tickets inherit coverage through the runbook version. The record adds no [readable source](#knowledge-the-runbooks-may-read), fulfillment step or [cross-team route](#cross-team-protocol).
 
 ## What you still hold
 

@@ -1,0 +1,55 @@
+# Synthetic prompt 1:
+# "Finance wants a read-only AI assistant to explain yesterday's paid orders by
+# settlement date. We need a new daily snapshot. Get 18 of 20 trial questions
+# right. I think this is just administration. Ticket HELP-27 is already open
+# for two analysts to join the existing Finance pilot group."
+# Synthetic queue receipt supplied separately: HELP-27, submitted, no decision yet.
+use_case: finance-order-assistant
+revision: "1"
+requester_view: "Prompt 1: the requester expects administration alone."
+routing_reason: >-
+  The new snapshot needs engineering design and release review.
+  Membership stays on HELP-27. The two requests can proceed independently.
+  The customer trial needs both the approved surface and eligible readers.
+reported:
+  - field: outcome
+    value: Finance can use a read-only AI assistant to explain yesterday's paid orders by settlement date.
+    source: Prompt 1, opening sentence
+  - field: measure.target
+    value: Correct answers to at least 18 of 20 trial questions.
+    source: Prompt 1, proposed target
+  - field: impact.data_models
+    value: Finance requests a new daily snapshot by settlement date.
+    source: Prompt 1, snapshot request
+assumptions:
+  - "The existing pilot group covers the new surface. The data product owner must verify its scope."
+questions:
+  - "Finance: Which time zone defines yesterday, and how do you handle late settlements?"
+  - "Finance: Who supplies the expected answers and decides what counts as correct?"
+  - "Product owner: Which reader commitment covers the pilot surface?"
+next_review: Intake Coordinator reviews the scope with Finance after the owner identifies the reader commitment.
+work:
+  - id: snapshot
+    via: product
+    engineering: >-
+      Assess existing sources and the settlement grain. Plan the contract, build, tests,
+      deployment, monitoring and recovery. Keep the product owner's decisions separate.
+    stations: [A04, C14, C17, C18, D24, E28, F36, F37]
+    expected: "Decision references, released surface ID, reader scope and freshness test results."
+    depends_on: []
+    status: planned
+  - id: membership
+    via: support
+    administration: Check the two analysts against the current pilot group rule on the existing ticket.
+    stations: [B08, D24, D27]
+    expected: "Support reply with fulfillment evidence for each eligible request. No wider access."
+    depends_on: []
+    status: requested
+    reference: HELP-27
+  - id: pilot
+    via: product
+    engineering: Evaluate the read-only answers with eligible Finance users against the agreed examples.
+    stations: [A05, B12, E33, F38]
+    expected: "Pilot record with the observed result, disagreements and Finance feedback."
+    depends_on: [snapshot, membership]
+    status: planned

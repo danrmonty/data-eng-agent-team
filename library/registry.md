@@ -377,6 +377,7 @@ Source spellings stay in the table even when they require a rewrite.
 | Inline / Write-time validation (reject, quarantine, or transform on ingest) | in-force | `library/data-eng/in-force/quality-worker.md` |
 | insight block | in-force | `library/data-eng/in-force/insight-block.md` |
 | insight worker | in-force | `library/data-eng/in-force/insight-worker.md` |
+| Intake Coordinator | in-force | `library/in-force/intake-coordinator.md` |
 | Integrity (referential, entity, domain integrity) | recognized | `library/data-eng/recognized/quality.md#Integrity (referential, entity, domain integrity)` |
 | Intent Classification for Queries | recognized | `library/data-eng/recognized/ontology.md#Intent Classification for Queries` |
 | Intent Understanding | recognized | `library/data-eng/recognized/ontology.md#Intent Understanding` |

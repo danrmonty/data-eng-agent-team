@@ -14,7 +14,7 @@ class DocumentationTests(unittest.TestCase):
         documents = [ROOT / "README.md", *ROOT.glob("*.current.md")]
         for folder in (
             "library", "skills", "environment-binding", "environments/templates",
-            "execution-plans", "terms", "tests",
+            "execution-plans", "terms", "tests", "rollout",
         ):
             documents.extend((ROOT / folder).rglob("*.md"))
         for document in documents:
